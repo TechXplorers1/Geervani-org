@@ -1,19 +1,30 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+export const programStatusValues = ["Active", "Completed", "Upcoming"] as const;
+export const publicationStatusValues = ["Draft", "Published", "Unpublished"] as const;
 
 export const programs = pgTable("programs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  fullDescription: text("full_description"),
   image: text("image").notNull(),
+  galleryImages: text("gallery_images").array(),
   category: text("category").notNull(),
+  objectives: text("objectives").array(),
+  focusAreas: text("focus_areas").array(),
   // Extended details
   duration: text("duration"),
+  location: text("location"),
   beneficiaries: text("beneficiaries"),
   partners: text("partners"),
   outcomes: text("outcomes"),
+  programStatus: text("program_status").notNull().default("Active"),
+  publicationStatus: text("publication_status").notNull().default("Published"),
+  featuredOnHome: boolean("featured_on_home").notNull().default(true),
 });
 
 export const siteConfig = pgTable("site_config", {
@@ -173,7 +184,26 @@ export const donations = pgTable("donations", {
 
 /* -------------------- INSERT SCHEMAS -------------------- */
 
-export const insertProgramSchema = createInsertSchema(programs).omit({ id: true });
+export const insertProgramSchema = createInsertSchema(programs)
+  .omit({ id: true })
+  .extend({
+    title: z.string().min(2, "Program title is required"),
+    category: z.string().min(2, "Program category is required"),
+    description: z.string().min(10, "Short description must be at least 10 characters"),
+    fullDescription: z.string().optional().default(""),
+    image: z.string().min(1, "Program cover image is required"),
+    galleryImages: z.array(z.string()).optional().default([]),
+    objectives: z.array(z.string()).optional().default([]),
+    focusAreas: z.array(z.string()).optional().default([]),
+    duration: z.string().optional().default(""),
+    location: z.string().optional().default(""),
+    beneficiaries: z.string().optional().default(""),
+    partners: z.string().optional().default(""),
+    outcomes: z.string().optional().default(""),
+    programStatus: z.enum(programStatusValues).optional().default("Active"),
+    publicationStatus: z.enum(publicationStatusValues).optional().default("Published"),
+    featuredOnHome: z.boolean().optional().default(true),
+  });
 export const insertStorySchema = createInsertSchema(stories).omit({ id: true });
 export const insertBlogPostSchema = createInsertSchema(blogPosts).omit({ id: true, publishedAt: true });
 export const insertStaffSchema = createInsertSchema(staff).omit({ id: true });

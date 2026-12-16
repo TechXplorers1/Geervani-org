@@ -1,5 +1,6 @@
 import { db } from "../firebase";
 import { ref, set, push, get, child, update, remove } from "firebase/database";
+import { normalizeProgram } from "./programUtils";
 import type {
     InsertContactMessage,
     InsertNewsletterSubscription,
@@ -74,11 +75,28 @@ export async function createNewsletterSubscription(subscription: InsertNewslette
 }
 
 // Donations
-export async function getDonations(): Promise<Donation[]> {
-    return getList<Donation>('donations');
+export type DonationRecord = Donation & {
+    paymentId?: string;
+    orderId?: string;
+    status?: string;
+    paymentMethod?: string;
+};
+
+export type CreateDonationInput = InsertDonation & {
+    paymentId?: string;
+    orderId?: string;
+    status?: string;
+    paymentMethod?: string;
+};
+
+export async function getDonations(): Promise<DonationRecord[]> {
+    return getList<DonationRecord>('donations');
 }
-export async function createDonation(donation: InsertDonation) {
-    return createItem<Donation>('donations', { ...donation, createdAt: new Date().toISOString() });
+export async function createDonation(donation: CreateDonationInput): Promise<DonationRecord> {
+    return createItem<DonationRecord>('donations', {
+        ...donation,
+        createdAt: new Date().toISOString(),
+    });
 }
 
 // Blog
@@ -86,7 +104,10 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
     return getList<BlogPost>('blog_posts');
 }
 export async function createBlogPost(post: any) { // InsertBlogPost but with image separate
-    return createItem<BlogPost>('blog_posts', post);
+    return createItem<BlogPost>('blog_posts', {
+        ...post,
+        publishedAt: post.publishedAt ?? new Date().toISOString(),
+    });
 }
 export async function updateBlogPost(id: string, post: Partial<BlogPost>) {
     return updateItem<BlogPost>('blog_posts', id, post);
@@ -97,10 +118,11 @@ export async function deleteBlogPost(id: string) {
 
 // Programs
 export async function getPrograms(): Promise<Program[]> {
-    return getList<Program>('programs');
+    const list = await getList<Program>('programs');
+    return list.map(normalizeProgram);
 }
 export async function createProgram(program: any) {
-    return createItem<Program>('programs', program);
+    return createItem<Program>('programs', normalizeProgram(program));
 }
 export async function updateProgram(id: string, program: Partial<Program>) {
     return updateItem<Program>('programs', id, program);

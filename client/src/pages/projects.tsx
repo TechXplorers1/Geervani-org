@@ -41,9 +41,9 @@ export default function Projects() {
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Header />
 
-      <main className="pt-24">
+      <main className="pt-[52px] md:pt-[60px]">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-32 bg-gradient-to-br from-primary/10 to-primary/5">
+        <section className="relative py-20 md:py-32 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF]">
           <div className="container mx-auto px-4">
             <motion.div
               className="max-w-4xl mx-auto text-center"
@@ -92,7 +92,7 @@ export default function Projects() {
                           className="absolute inset-0 w-full h-full object-cover"
                         />
                         <div className="absolute top-6 left-6">
-                          <span className="bg-primary text-white px-4 py-1 rounded-full text-sm font-medium shadow-md">
+                          <span className="bg-[#081D42] text-[#FFFFFF] px-4 py-1 rounded-full text-sm font-medium shadow-md">
                             {project.category}
                           </span>
                         </div>
@@ -116,25 +116,25 @@ export default function Projects() {
                           </h3>
                           <div className="space-y-3">
                             <div className="flex items-start space-x-3">
-                              <Calendar className="h-5 w-5 text-primary mt-0.5" />
+                              <Calendar className="h-5 w-5 text-[#1769AA] mt-0.5" />
                               <div>
-                                <p className="font-medium text-sm">Duration</p>
+                                <p className="font-medium text-sm text-[#081D42]">Duration</p>
                                 <p className="text-sm text-muted-foreground">
                                   {project.duration}
                                 </p>
                               </div>
                             </div>
                             <div className="flex items-start space-x-3">
-                              <Users className="h-5 w-5 text-primary mt-0.5" />
+                              <Users className="h-5 w-5 text-[#1769AA] mt-0.5" />
                               <div>
-                                <p className="font-medium text-sm">Beneficiaries</p>
+                                <p className="font-medium text-sm text-[#081D42]">Beneficiaries</p>
                                 <p className="text-sm text-muted-foreground">
                                   {project.beneficiaries}
                                 </p>
                               </div>
                             </div>
                             <div className="flex items-start space-x-3">
-                              <Award className="h-5 w-5 text-primary mt-0.5" />
+                              <Award className="h-5 w-5 text-[#1769AA] mt-0.5" />
                               <div>
                                 <p className="font-medium text-sm">Partners</p>
                                 <p className="text-sm text-muted-foreground">

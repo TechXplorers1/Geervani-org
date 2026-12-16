@@ -16,7 +16,44 @@ import {
 } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { Clock, Calendar, ArrowRight, Loader2 } from "lucide-react";
-import { format } from "date-fns";
+import { format, isValid } from "date-fns";
+
+function formatPublishedDate(value: unknown): string | null {
+  if (!value) return null;
+  const date =
+    value instanceof Date ? value : new Date(value as string | number);
+  return isValid(date) ? format(date, "MMMM dd, yyyy") : null;
+}
+
+function parseArticleSections(content: string, category: string) {
+  const splitByDouble = content
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const rawParagraphs =
+    splitByDouble.length > 1
+      ? splitByDouble
+      : content
+          .split(/\n/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+  if (rawParagraphs.length >= 2) {
+    const last = rawParagraphs[rawParagraphs.length - 1].replace(
+      /^conclusion\s*:\s*/i,
+      ""
+    );
+    return {
+      bodyParagraphs: rawParagraphs.slice(0, -1),
+      conclusion: last,
+    };
+  }
+
+  return {
+    bodyParagraphs: rawParagraphs,
+    conclusion: `Through our ${category.toLowerCase()} initiatives, RootSpring Foundation continues working closely with local communities to create lasting, sustainable impact.`,
+  };
+}
 
 export default function Blog() {
   // Fetch from DB
@@ -64,17 +101,17 @@ export default function Blog() {
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Header />
 
-      <main className="pt-24">
+      <main className="pt-[52px] md:pt-[60px]">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-32 bg-gradient-to-br from-primary/10 to-primary/5">
-          <div className="container mx-auto px-4">
+        <section className="relative py-20 md:py-32 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF] flex flex-col justify-center items-center text-center">
+          <div className="container mx-auto px-4 flex flex-col justify-center items-center text-center">
             <motion.div
-              className="max-w-4xl mx-auto text-center"
+              className="max-w-4xl mx-auto flex flex-col justify-center items-center text-center gap-6"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
             >
-              <h1 className="font-heading font-bold text-4xl md:text-5xl lg:text-6xl mb-6">
+              <h1 className="font-heading font-bold text-4xl md:text-5xl lg:text-6xl">
                 Our Stories & Insights
               </h1>
               <p className="font-sans text-lg md:text-xl text-muted-foreground">
@@ -96,8 +133,8 @@ export default function Blog() {
                     key={category}
                     variant={isActive ? "default" : "outline"}
                     className={`px-4 py-2 cursor-pointer font-sans transition-all ${isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-primary/10"
+                      ? "bg-[#081D42] text-[#FFFFFF] hover:bg-[#1769AA]"
+                      : "text-[#52647D] border-[#3B82C4]/30 hover:bg-[#EFF6FF] hover:text-[#1769AA]"
                       }`}
                     onClick={() => setActiveCategory(category)}
                   >
@@ -113,17 +150,20 @@ export default function Blog() {
                 No articles found for this category yet.
               </p>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredPosts.map((post, index) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-fr">
+                {filteredPosts.map((post, index) => {
+                  const formattedDate = formatPublishedDate(post.publishedAt);
+                  return (
                   <motion.div
                     key={post.id}
+                    className="h-full"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, delay: index * 0.05 }}
                   >
-                    <Card className="hover-elevate active-elevate-2 overflow-hidden flex flex-col">
+                    <Card className="h-full hover-elevate active-elevate-2 overflow-hidden flex flex-col">
                       {/* Image */}
-                      <div className="relative h-40 md:h-48 overflow-hidden">
+                      <div className="relative h-40 md:h-48 overflow-hidden shrink-0">
                         <motion.img
                           src={post.image}
                           alt={post.title}
@@ -138,12 +178,12 @@ export default function Blog() {
 
                       <CardContent className="p-6 flex-1">
                         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-3">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            <span>
-                              {format(new Date(post.publishedAt), "MMMM dd, yyyy")}
-                            </span>
-                          </div>
+                          {formattedDate && (
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-4 w-4" />
+                              <span>{formattedDate}</span>
+                            </div>
+                          )}
                           <div className="flex items-center gap-1">
                             <Clock className="h-4 w-4" />
                             <span>{post.readTime} min read</span>
@@ -167,7 +207,8 @@ export default function Blog() {
                       </CardFooter>
                     </Card>
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -181,62 +222,95 @@ export default function Blog() {
           if (!open) handleClosePost();
         }}
       >
-        <DialogContent className="max-w-3xl w-full p-0 overflow-hidden">
-          {selectedPost && (
-            <div className="flex flex-col max-h-[90vh]">
-              {/* Image */}
-              <div className="relative h-48 md:h-56 w-full overflow-hidden flex-shrink-0">
-                <img
-                  src={selectedPost.image}
-                  alt={selectedPost.title}
-                  className="w-full h-full object-cover object-center"
-                />
-                <Badge className="absolute top-3 left-3">
-                  {selectedPost.category}
-                </Badge>
-              </div>
+        <DialogContent className="max-w-3xl w-[95vw] p-0 overflow-hidden bg-[#FFFFFF]">
+          {selectedPost && (() => {
+            const { bodyParagraphs, conclusion } = parseArticleSections(
+              selectedPost.content || "",
+              selectedPost.category || "community"
+            );
+            const popupDate = formatPublishedDate(selectedPost.publishedAt);
 
-              {/* Scrollable content */}
-              <div className="flex-1 overflow-y-auto p-6 md:p-8">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl md:text-3xl font-heading">
-                    {selectedPost.title}
-                  </DialogTitle>
-                </DialogHeader>
+            return (
+              <div className="flex flex-col max-h-[90vh]">
+                <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
+                  {/* Top Header (Left) + Date & Time (Right) */}
+                  <DialogHeader className="border-b border-[#3B82C4]/20 pb-5 pr-8 text-left space-y-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                      <div className="space-y-2.5">
+                        <Badge className="bg-[#EFF6FF] text-[#1769AA] hover:bg-[#EFF6FF] border border-[#3B82C4]/30 font-sans">
+                          {selectedPost.category}
+                        </Badge>
+                        <DialogTitle className="text-2xl md:text-3xl font-heading font-bold leading-tight text-[#081D42]">
+                          {selectedPost.title}
+                        </DialogTitle>
+                      </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-4 mt-2">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-4 w-4" />
-                    <span>
-                      {format(new Date(selectedPost.publishedAt), "MMMM dd, yyyy")}
-                    </span>
+                      <div className="shrink-0 flex flex-row sm:flex-col sm:items-end gap-4 sm:gap-1.5 text-sm text-[#52647D] sm:pt-1">
+                        {popupDate && (
+                          <div className="flex items-center gap-1.5 whitespace-nowrap">
+                            <Calendar className="h-4 w-4 text-[#1769AA]" />
+                            <span>{popupDate}</span>
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                          <Clock className="h-4 w-4 text-[#1769AA]" />
+                          <span>{selectedPost.readTime} min read</span>
+                        </div>
+                      </div>
+                    </div>
+                  </DialogHeader>
+
+                  {/* Down Image */}
+                  <div className="relative h-52 sm:h-64 md:h-72 w-full overflow-hidden rounded-xl border border-[#3B82C4]/20">
+                    <img
+                      src={selectedPost.image}
+                      alt={selectedPost.title}
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    <span>{selectedPost.readTime} min read</span>
+
+                  {/* Down Sub Heading */}
+                  {selectedPost.excerpt && (
+                    <h3 className="font-heading text-lg md:text-xl font-semibold text-[#081D42] leading-snug">
+                      {selectedPost.excerpt}
+                    </h3>
+                  )}
+
+                  {/* Body */}
+                  {bodyParagraphs.length > 0 && (
+                    <div className="space-y-4 text-[#52647D] leading-relaxed font-sans text-base">
+                      {bodyParagraphs.map((para, i) => (
+                        <p key={i}>{para}</p>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Conclusion */}
+                  {conclusion && (
+                    <div className="rounded-xl border border-[#3B82C4]/25 bg-[#EFF6FF]/65 p-5 space-y-1.5">
+                      <p className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-[#1769AA]">
+                        Conclusion
+                      </p>
+                      <p className="font-sans text-sm sm:text-base leading-relaxed text-[#081D42]/90">
+                        {conclusion}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Back button */}
+                  <div className="pt-2 flex justify-end">
+                    <Button
+                      variant="outline"
+                      className="font-sans border-[#3B82C4]/30 text-[#081D42] hover:bg-[#EFF6FF] hover:text-[#1769AA]"
+                      onClick={handleClosePost}
+                    >
+                      ← Back to Articles
+                    </Button>
                   </div>
                 </div>
-
-                {/* Full content */}
-                <div className="space-y-4 text-muted-foreground leading-relaxed font-sans">
-                  {selectedPost.content.split("\n\n").map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
-                </div>
-
-                {/* Back button */}
-                <div className="mt-6 flex justify-end">
-                  <Button
-                    variant="outline"
-                    className="font-sans"
-                    onClick={handleClosePost}
-                  >
-                    ← Back to Articles
-                  </Button>
-                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </DialogContent>
       </Dialog>
 

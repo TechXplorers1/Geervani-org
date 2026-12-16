@@ -14,9 +14,10 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, MapPin } from "lucide-react";
 import { Link } from "wouter";
 import { DonateSection } from "@/components/DonateSection";
+import { isProgramPublished, toStringArray } from "@/lib/programUtils";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -142,7 +143,9 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
     queryFn: getPrograms,
   });
 
-  const program = programs?.find((p) => p.id === id);
+  const foundProgram = programs?.find((p) => p.id === id);
+  const program =
+    foundProgram && isProgramPublished(foundProgram) ? foundProgram : undefined;
 
   const image =
     program?.image ||
@@ -152,20 +155,47 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
   const donationProgram: InsertDonation["program"] =
     titleToDonationProgram[program?.title || ""] ?? "general";
 
-  // Use dynamic data if available, otherwise fall back to hardcoded
-  const extra: ProgramExtra =
-    (program?.duration || program?.beneficiaries)
-      ? {
-        longDescription: program.description,
-        objectives: [], // Consider adding to DB later if needed
-        impactAreas: program.outcomes ? program.outcomes.split(',').map(s => s.trim()) : [],
+  const dbObjectives = toStringArray(program?.objectives);
+  const dbFocusAreas = toStringArray(program?.focusAreas);
+  const dbGallery = toStringArray(program?.galleryImages);
+  const legacyExtra = program ? programExtraByTitle[program.title] : undefined;
+
+  // Use dynamic CMS data when present, otherwise fall back cleanly to legacy defaults
+  const extra: ProgramExtra = program
+    ? {
+        longDescription:
+          program.fullDescription ||
+          legacyExtra?.longDescription ||
+          program.description,
+        objectives:
+          dbObjectives.length > 0
+            ? dbObjectives
+            : legacyExtra?.objectives || defaultExtra.objectives,
+        impactAreas:
+          dbFocusAreas.length > 0
+            ? dbFocusAreas
+            : program.outcomes
+              ? program.outcomes
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              : legacyExtra?.impactAreas || defaultExtra.impactAreas,
         stats: [
-          ...(program.duration ? [{ label: "Duration", value: program.duration }] : []),
-          ...(program.beneficiaries ? [{ label: "Beneficiaries", value: program.beneficiaries }] : []),
-          ...(program.partners ? [{ label: "Partners", value: program.partners }] : [])
-        ]
+          ...(program.duration
+            ? [{ label: "Duration", value: program.duration }]
+            : []),
+          ...(program.location
+            ? [{ label: "Location", value: program.location }]
+            : []),
+          ...(program.beneficiaries
+            ? [{ label: "Beneficiaries", value: program.beneficiaries }]
+            : []),
+          ...(program.partners
+            ? [{ label: "Partners", value: program.partners }]
+            : []),
+        ],
       }
-      : (program && programExtraByTitle[program.title]) || defaultExtra;
+    : defaultExtra;
 
   // Popup states
   const [isDonationDialogOpen, setIsDonationDialogOpen] = useState(false);
@@ -284,9 +314,22 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: 0.1 }}
                 >
-                  <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
-                    {program.category}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1769AA] border border-[#3B82C4]/25 text-xs font-semibold">
+                      {program.category}
+                    </span>
+                    {program.programStatus && (
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#081D42] text-[#FFFFFF] text-xs font-semibold">
+                        {program.programStatus}
+                      </span>
+                    )}
+                    {program.location && (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#52647D] border border-[#3B82C4]/20 text-xs font-medium">
+                        <MapPin className="h-3 w-3 text-[#1769AA]" />
+                        {program.location}
+                      </span>
+                    )}
+                  </div>
 
                   <h1 className="font-heading text-3xl md:text-4xl font-bold mb-4">
                     {program.title}
@@ -296,9 +339,12 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
                     {program.description}
                   </p>
 
-                  <p className="text-foreground/90 mb-6">
-                    {extra.longDescription}
-                  </p>
+                  {extra.longDescription &&
+                    extra.longDescription !== program.description && (
+                      <p className="text-foreground/90 mb-6 leading-relaxed whitespace-pre-line">
+                        {extra.longDescription}
+                      </p>
+                    )}
 
                   <div className="flex flex-wrap gap-3">
                     <Button
@@ -319,27 +365,31 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
               </div>
 
               {/* Stats Section */}
-              <section className="mt-12">
-                <h2 className="font-heading text-2xl mb-4">Program Snapshot</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {extra.stats.map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="rounded-xl border p-4 shadow-sm bg-card"
-                    >
-                      <p className="text-sm text-muted-foreground">
-                        {stat.label}
-                      </p>
-                      <p className="text-2xl font-heading">{stat.value}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
+              {extra.stats.length > 0 && (
+                <section className="mt-12">
+                  <h2 className="font-heading text-2xl mb-4">Program Snapshot</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {extra.stats.map((stat) => (
+                      <div
+                        key={stat.label}
+                        className="rounded-xl border p-4 shadow-sm bg-card"
+                      >
+                        <p className="text-sm text-muted-foreground">
+                          {stat.label}
+                        </p>
+                        <p className="text-xl font-heading font-semibold text-[#081D42]">
+                          {stat.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
 
-              {/* Objectives & Impact Areas */}
+              {/* Objectives & Key Focus Areas */}
               <section className="mt-12 grid md:grid-cols-2 gap-8">
                 <div>
-                  <h3 className="font-heading text-xl mb-3">Key Objectives</h3>
+                  <h3 className="font-heading text-xl mb-3">Program Objectives</h3>
                   <ul className="list-disc pl-5 space-y-2">
                     {extra.objectives.map((item) => (
                       <li key={item}>{item}</li>
@@ -347,7 +397,7 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
                   </ul>
                 </div>
                 <div>
-                  <h3 className="font-heading text-xl mb-3">Impact Areas</h3>
+                  <h3 className="font-heading text-xl mb-3">Key Focus Areas</h3>
                   <ul className="list-disc pl-5 space-y-2">
                     {extra.impactAreas.map((item) => (
                       <li key={item}>{item}</li>
@@ -355,6 +405,39 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
                   </ul>
                 </div>
               </section>
+
+              {/* Outcomes */}
+              {program.outcomes && (
+                <section className="mt-10 rounded-2xl bg-[#EFF6FF] border border-[#3B82C4]/20 p-6">
+                  <h3 className="font-heading text-xl font-semibold text-[#081D42] mb-2">
+                    Key Outcomes
+                  </h3>
+                  <p className="font-sans text-[#52647D] leading-relaxed">
+                    {program.outcomes}
+                  </p>
+                </section>
+              )}
+
+              {/* Additional Gallery Images */}
+              {dbGallery.length > 0 && (
+                <section className="mt-12">
+                  <h3 className="font-heading text-2xl mb-4">Program Gallery</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {dbGallery.map((imgUrl, idx) => (
+                      <div
+                        key={`${idx}-${imgUrl.slice(0, 20)}`}
+                        className="overflow-hidden rounded-xl border bg-card shadow-sm aspect-video"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`${program.title} gallery ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
             </>
           )}
         </div>
@@ -452,7 +535,7 @@ export default function ProgramDetail({ id }: ProgramDetailProps) {
               />
 
               {volunteerSuccess && (
-                <div className="flex items-center gap-2 text-sm text-emerald-600">
+                <div className="flex items-center gap-2 text-sm text-[#1769AA]">
                   <CheckCircle className="w-4 h-4" />
                   <span>Thank you! We’ll be in touch soon.</span>
                 </div>

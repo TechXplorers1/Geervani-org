@@ -48,10 +48,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   return (
     <div className="min-h-screen flex bg-muted/10">
       {/* Sidebar */}
-      <aside className="hidden md:flex md:w-64 flex-col border-r bg-[#0f172a] text-slate-100">
-        <div className="px-6 py-4 border-b border-slate-800">
-          <h1 className="font-heading font-bold text-xl">RSF Admin</h1>
-          <p className="text-xs text-slate-400">Internal dashboard</p>
+      <aside className="hidden md:flex md:w-64 flex-col border-r border-[#1769AA]/25 bg-[#081D42] text-slate-100">
+        <div className="px-6 py-4 border-b border-[#1769AA]/25">
+          <h1 className="font-heading font-bold text-xl text-white">RSF Admin</h1>
+          <p className="text-xs text-[#EFF6FF]/75">Internal dashboard</p>
         </div>
 
         <nav className="flex-1 px-2 py-4 space-y-1">
@@ -63,8 +63,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 <button
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-sans text-left transition 
                     ${isActive
-                      ? "bg-blue-600 text-white"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      ? "bg-[#1769AA] text-white"
+                      : "text-[#EFF6FF]/75 hover:bg-[#1769AA]/30 hover:text-white"
                     }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -75,11 +75,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-[#1769AA]/25">
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-center text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="w-full justify-center text-[#EFF6FF]/75 hover:bg-[#1769AA]/30 hover:text-white"
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4 mr-2" />

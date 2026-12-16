@@ -11,16 +11,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground border border-primary-border",
+          "bg-primary text-primary-foreground border border-primary-border hover:bg-[#1769AA] hover:border-[#1769AA] transition-colors",
         destructive:
           "bg-destructive text-destructive-foreground border border-destructive-border",
         outline:
           // Shows the background color of whatever card / sidebar / accent background it is inside of.
           // Inherits the current text color.
-          " border [border-color:var(--button-outline)]  shadow-xs active:shadow-none ",
-        secondary: "border bg-secondary text-secondary-foreground border border-secondary-border ",
+          " border [border-color:var(--button-outline)] text-[#081D42] hover:bg-[#EFF6FF] hover:text-[#1769AA] hover:border-[#3B82C4]/45 shadow-xs active:shadow-none transition-colors ",
+        secondary:
+          "border bg-secondary text-secondary-foreground border-secondary-border hover:bg-[#3B82C4]/15 hover:text-[#1769AA] transition-colors ",
         // Add a transparent border so that when someone toggles a border on later, it doesn't shift layout/size.
-        ghost: "border border-transparent",
+        ghost: "border border-transparent hover:bg-[#EFF6FF] hover:text-[#1769AA] transition-colors",
       },
       // Heights are set as "min" heights, because sometimes Ai will place large amount of content
       // inside buttons. With a min-height they will look appropriate with small amounts of content,

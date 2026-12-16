@@ -57,27 +57,17 @@ export default function Header({ transparent = false }: { transparent?: boolean 
         <div className="flex items-center justify-between">
           <Link href="/" data-testid="link-home">
             <motion.div
-              className="flex items-center gap-2 cursor-pointer"
+              className="flex items-center cursor-pointer"
               whileHover={{ scale: 1.02 }}
             >
               <img
                 src="/logo.png"
-                alt="RSF Logo"
-                className={`transition-all duration-300 object-contain rounded-md ${isTransparent ? "w-12 h-12 md:w-16 md:h-16" : "w-10 h-10 rounded-full"
+                alt="RSF Rootspring Foundation Logo"
+                className={`transition-all duration-300 w-auto object-contain ${isTransparent
+                  ? "h-11 md:h-14 brightness-0 invert drop-shadow-md"
+                  : "h-9 md:h-11"
                   }`}
               />
-
-              <div className={`flex flex-col justify-center transition-all duration-300 ${isTransparent ? "opacity-100" : "opacity-100"}`}>
-                <h1 className={`font-heading font-bold leading-none tracking-tight ${isTransparent ? "text-white text-2xl md:text-3xl drop-shadow-md" : "text-gray-900 text-lg"
-                  }`}>
-                  RSF
-                </h1>
-                {/* Hide full name on scroll to save space, show at top */}
-                <p className={`text-[10px] uppercase font-bold tracking-widest hidden sm:block leading-none mt-1 ${isTransparent ? "text-white/90 drop-shadow-sm" : "text-gray-600"
-                  }`}>
-                  ROOTSPRING FOUNDATION
-                </p>
-              </div>
             </motion.div>
           </Link>
 
@@ -87,15 +77,15 @@ export default function Header({ transparent = false }: { transparent?: boolean 
               <Link key={link.href} href={link.href}>
                 <a
                   className={`relative font-medium text-[15px] transition-colors ${location === link.href
-                    ? (isTransparent ? "text-white font-bold drop-shadow-md" : "text-primary font-semibold")
-                    : (isTransparent ? "text-white/80 hover:text-white hover:drop-shadow-md" : "text-gray-600 hover:text-primary")
+                    ? (isTransparent ? "text-white font-bold drop-shadow-md" : "text-[#081D42] font-semibold")
+                    : (isTransparent ? "text-white/80 hover:text-white hover:drop-shadow-md" : "text-[#52647D] hover:text-[#1769AA]")
                     }`}
                 >
                   {link.label}
                   {location === link.href && (
                     <motion.div
                       layoutId="navUnderline"
-                      className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? "bg-white" : "bg-primary"}`}
+                      className={`absolute -bottom-1 left-0 right-0 h-0.5 rounded-full ${isTransparent ? "bg-white" : "bg-[#1769AA]"}`}
                     />
                   )}
                 </a>
@@ -108,7 +98,7 @@ export default function Header({ transparent = false }: { transparent?: boolean 
             <Button
               variant={isTransparent ? "secondary" : "default"}
               size={isTransparent ? "default" : "sm"}
-              className={`font-medium rounded-full px-6 transition-all ${isTransparent && "bg-white text-primary hover:bg-white/90 shadow-lg"
+              className={`font-medium rounded-full px-6 transition-all ${isTransparent && "bg-[#FFFFFF] text-[#081D42] hover:bg-[#EFF6FF] hover:text-[#1769AA] shadow-lg"
                 }`}
               onClick={handleGetInvolvedClick}
             >
@@ -118,7 +108,7 @@ export default function Header({ transparent = false }: { transparent?: boolean 
 
           {/* Mobile Menu Button */}
           <button
-            className={`lg:hidden p-2 rounded-full transition-colors ${isTransparent ? "bg-black/20 text-white hover:bg-black/30" : "hover:bg-gray-100 text-gray-900"
+            className={`lg:hidden p-2 rounded-full transition-colors ${isTransparent ? "bg-black/20 text-white hover:bg-black/30" : "hover:bg-[#EFF6FF] text-[#081D42]"
               }`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
@@ -142,8 +132,8 @@ export default function Header({ transparent = false }: { transparent?: boolean 
                 <Link key={link.href} href={link.href}>
                   <a
                     className={`text-xl font-medium ${location === link.href
-                      ? "text-primary"
-                      : "text-muted-foreground"
+                      ? "text-[#081D42] font-semibold"
+                      : "text-[#52647D] hover:text-[#1769AA]"
                       }`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >

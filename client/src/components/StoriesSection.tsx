@@ -128,7 +128,7 @@ export default function StoriesSection({
   return (
     <section
       id="impact"
-      className="py-16 md:py-24 bg-muted/30 scroll-mt-16"
+      className="py-16 md:py-24 bg-[#EFF6FF]/60 scroll-mt-16"
     >
       {/* 👇 added mx-auto here so the whole block is centered */}
       <div className="container mx-auto px-4 md:px-8">
@@ -136,7 +136,7 @@ export default function StoriesSection({
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
             Impact Stories
           </h2>
-          <div className="w-20 h-1 bg-primary mx-auto rounded-full mb-6" />
+          <div className="w-20 h-1 bg-[#1769AA] mx-auto rounded-full mb-6" />
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Real stories of transformation and hope from our community
           </p>
@@ -174,7 +174,7 @@ export default function StoriesSection({
                       <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
                         {currentStory.title}
                       </h3>
-                      <p className="text-lg text-primary font-medium">
+                      <p className="text-lg text-[#1769AA] font-medium">
                         {currentStory.subtitle}
                       </p>
                     </div>
@@ -212,8 +212,8 @@ export default function StoriesSection({
                   key={story.id}
                   onClick={() => setCurrentIndex(index)}
                   className={`h-2 rounded-full transition-all ${index === currentIndex
-                    ? "w-8 bg-primary"
-                    : "w-2 bg-muted-foreground/30"
+                    ? "w-8 bg-[#1769AA]"
+                    : "w-2 bg-[#3B82C4]/35"
                     }`}
                   aria-label={`Go to story ${index + 1}`}
                 />

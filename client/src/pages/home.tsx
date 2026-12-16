@@ -4,14 +4,17 @@ import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import HeroCarousel from "@/components/HeroCarousel";
+import AboutUsSection from "@/components/AboutUsSection";
 import StatsSection from "@/components/StatsSection";
 import ProgramsSection from "@/components/ProgramsSection";
 import StoriesSection from "@/components/StoriesSection";
 import { DonateSection } from "@/components/DonateSection";
 import TransparencySection from "@/components/TransparencySection";
+import VolunteerPartnerSplitSection from "@/components/VolunteerPartnerSplitSection";
+import SupportOurCauseSection from "@/components/SupportOurCauseSection";
+import TestimonialsSection from "@/components/TestimonialsSection";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -29,8 +32,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { motion } from "framer-motion";
-import { HandHeart, Users, Handshake, CheckCircle } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 import type { InsertDonation, InsertContactMessage } from "@shared/schema";
 import { insertContactMessageSchema } from "@shared/schema";
 import { useForm } from "react-hook-form";
@@ -39,7 +41,6 @@ import { useMutation } from "@tanstack/react-query";
 // import { apiRequest } from "@/lib/queryClient";
 import { createContactMessage } from "@/lib/rtdb";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "wouter";
 
 export default function Home() {
   const { toast } = useToast();
@@ -126,45 +127,15 @@ export default function Home() {
   const handlePartnerSubmit = (data: InsertContactMessage) =>
     partnerMutation.mutate(data);
 
-  // CTA Cards
-  const ctaCards = [
-    {
-      icon: HandHeart,
-      title: "Support Our Cause",
-      description:
-        "Your contribution helps us create lasting change in communities across India.",
-      cta: "Make a Difference",
-    },
-    {
-      icon: Users,
-      title: "Volunteer With Us",
-      description:
-        "Join our team of dedicated volunteers and directly impact lives in your community.",
-      cta: "Join Our Team",
-    },
-    {
-      icon: Handshake,
-      title: "Partner With Us",
-      description:
-        "Collaborate with RSF to amplify our impact and reach more communities.",
-      cta: "Become a Partner",
-    },
-  ];
-
-  const handleGetInvolvedTodayClick = () => {
-    document
-      .getElementById("get-involved-section")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Header transparent={true} />
 
       <main className="pt-0">
         <HeroCarousel />
+        <AboutUsSection />
         <StatsSection />
-        <ProgramsSection />
+        <ProgramsSection featuredOnly={true} />
 
         <StoriesSection
           onSupportChild={() => setIsDonationDialogOpen(true)}
@@ -174,67 +145,14 @@ export default function Home() {
 
         <TransparencySection />
 
-        {/* CTA BUTTONS */}
-        <section id="get-involved-section" className="py-16 md:py-24">
-          <div className="container mx-auto px-4">
-            <motion.div
-              className="text-center mb-12"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold">
-                How You Can Help
-              </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto">
-                There are many ways to support our mission.
-              </p>
-            </motion.div>
+        <VolunteerPartnerSplitSection
+          onVolunteerClick={() => setIsVolunteerDialogOpen(true)}
+          onPartnerClick={() => setIsPartnerDialogOpen(true)}
+        />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {ctaCards.map((card, i) => {
-                const Icon = card.icon;
-                return (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: i * 0.15,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    <Card
-                      className="p-6 text-center flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full border-t-4 border-t-transparent hover:border-t-primary"
-                    >
-                      <Icon className="h-12 w-12 mx-auto mb-4 text-primary bg-primary/10 p-2.5 rounded-full" />
-                      <h3 className="text-xl font-heading font-bold mb-2">
-                        {card.title}
-                      </h3>
-                      <p className="text-muted-foreground flex-1 font-sans">
-                        {card.description}
-                      </p>
-                      <Button
-                        className="mt-6 w-full font-medium"
-                        onClick={() =>
-                          card.title === "Support Our Cause"
-                            ? setIsDonationDialogOpen(true)
-                            : card.title === "Volunteer With Us"
-                              ? setIsVolunteerDialogOpen(true)
-                              : setIsPartnerDialogOpen(true)
-                        }
-                      >
-                        {card.cta}
-                      </Button>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <SupportOurCauseSection />
+
+        <TestimonialsSection />
 
         {/* DONATION POPUP */}
         <Dialog open={isDonationDialogOpen} onOpenChange={setIsDonationDialogOpen}>
@@ -314,7 +232,7 @@ export default function Home() {
                 />
 
                 {volunteerSuccess && (
-                  <p className="flex items-center text-green-600 text-sm">
+                  <p className="flex items-center text-[#1769AA] text-sm">
                     <CheckCircle className="h-4 w-4 mr-1" /> Submitted
                     successfully!
                   </p>
@@ -396,7 +314,7 @@ export default function Home() {
                 />
 
                 {partnerSuccess && (
-                  <p className="flex items-center text-green-600 text-sm">
+                  <p className="flex items-center text-[#1769AA] text-sm">
                     <CheckCircle className="h-4 w-4 mr-1" /> Request submitted!
                   </p>
                 )}

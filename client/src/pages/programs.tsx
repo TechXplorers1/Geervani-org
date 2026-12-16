@@ -8,8 +8,8 @@ export default function ProgramsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="pt-24 pb-16">
-        <ProgramsSection />
+      <main className="pt-[52px] md:pt-[60px] pb-16">
+        <ProgramsSection featuredOnly={false} />
       </main>
       <Footer />
     </div>

@@ -1,9 +1,13 @@
 
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowRight,
   Calendar,
+  MapPin,
   Users,
   Award,
   X,
@@ -13,15 +17,35 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getPrograms } from "@/lib/rtdb";
+import {
+  isProgramFeaturedOnHome,
+  isProgramPublished,
+  toStringArray,
+} from "@/lib/programUtils";
 import type { Program } from "@shared/schema";
 
-export default function ProgramsSection() {
+type ProgramsSectionProps = {
+  featuredOnly?: boolean;
+};
+
+export default function ProgramsSection({
+  featuredOnly = false,
+}: ProgramsSectionProps) {
   const { data: programs, isLoading } = useQuery<Program[]>({
     queryKey: ["programs"],
     queryFn: getPrograms,
   });
 
-  const galleryImages = programs?.map(p => p.image).filter(Boolean) || [];
+  const visiblePrograms = (programs || []).filter((program) =>
+    featuredOnly
+      ? isProgramFeaturedOnHome(program)
+      : isProgramPublished(program)
+  );
+
+  const galleryImages = visiblePrograms.flatMap((p) => {
+    const extras = toStringArray(p.galleryImages);
+    return [p.image, ...extras].filter(Boolean);
+  });
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const handleImageClick = (index: number) => {
@@ -70,18 +94,18 @@ export default function ProgramsSection() {
     );
   }
 
-  // Fallback if no programs
-  if (!programs || programs.length === 0) {
+  // Fallback if no visible programs
+  if (!visiblePrograms || visiblePrograms.length === 0) {
     return null;
   }
 
   return (
     <section
       id="programs"
-      className="py-16 md:py-24 bg-background overflow-x-hidden"
+      className={`${featuredOnly ? "py-16 md:py-24" : "pb-16 md:pb-24"} bg-background overflow-x-hidden`}
     >
       {/* Hero / Section Header */}
-      <section className="relative py-10 md:py-16 bg-gradient-to-br from-primary/10 to-primary/5">
+      <section className="relative py-10 md:py-16 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF]">
         <div className="container mx-auto px-4">
           <motion.div
             className="max-w-4xl mx-auto text-center"
@@ -105,7 +129,7 @@ export default function ProgramsSection() {
       <section className="py-10 md:py-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="space-y-16">
-            {programs.map((project, index) => (
+            {visiblePrograms.map((project, index) => (
               <motion.div
                 key={project.id}
                 initial={{ opacity: 0, y: 30 }}
@@ -134,7 +158,7 @@ export default function ProgramsSection() {
                         />
                       </div>
                       <div className="absolute top-4 left-4">
-                        <span className="bg-primary/95 text-primary-foreground px-3 py-1 rounded-full text-xs md:text-sm font-sans font-semibold shadow-md">
+                        <span className="bg-[#081D42]/95 text-[#FFFFFF] px-3 py-1 rounded-full text-xs md:text-sm font-sans font-semibold shadow-md">
                           {project.category}
                         </span>
                       </div>
@@ -154,49 +178,84 @@ export default function ProgramsSection() {
                           Program Overview
                         </h4>
                         <div className="space-y-3">
-                          <div className="flex items-start space-x-3">
-                            <Calendar className="h-5 w-5 text-primary mt-0.5" />
-                            <div>
-                              <p className="font-sans font-medium text-sm">
-                                Duration
-                              </p>
-                              <p className="font-sans text-sm text-muted-foreground">
-                                {project.duration}
-                              </p>
+                          {project.duration && (
+                            <div className="flex items-start space-x-3">
+                              <Calendar className="h-5 w-5 text-[#1769AA] mt-0.5 shrink-0" />
+                              <div>
+                                <p className="font-sans font-medium text-sm text-[#081D42]">
+                                  Duration
+                                </p>
+                                <p className="font-sans text-sm text-muted-foreground">
+                                  {project.duration}
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-start space-x-3">
-                            <Users className="h-5 w-5 text-primary mt-0.5" />
-                            <div>
-                              <p className="font-sans font-medium text-sm">
-                                Beneficiaries
-                              </p>
-                              <p className="font-sans text-sm text-muted-foreground">
-                                {project.beneficiaries}
-                              </p>
+                          )}
+                          {project.location && (
+                            <div className="flex items-start space-x-3">
+                              <MapPin className="h-5 w-5 text-[#1769AA] mt-0.5 shrink-0" />
+                              <div>
+                                <p className="font-sans font-medium text-sm text-[#081D42]">
+                                  Location
+                                </p>
+                                <p className="font-sans text-sm text-muted-foreground">
+                                  {project.location}
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                          <div className="flex items-start space-x-3">
-                            <Award className="h-5 w-5 text-primary mt-0.5" />
-                            <div>
-                              <p className="font-sans font-medium text-sm">
-                                Partners
-                              </p>
-                              <p className="font-sans text-sm text-muted-foreground">
-                                {project.partners}
-                              </p>
+                          )}
+                          {project.beneficiaries && (
+                            <div className="flex items-start space-x-3">
+                              <Users className="h-5 w-5 text-[#1769AA] mt-0.5 shrink-0" />
+                              <div>
+                                <p className="font-sans font-medium text-sm text-[#081D42]">
+                                  Beneficiaries
+                                </p>
+                                <p className="font-sans text-sm text-muted-foreground">
+                                  {project.beneficiaries}
+                                </p>
+                              </div>
                             </div>
-                          </div>
+                          )}
+                          {project.partners && (
+                            <div className="flex items-start space-x-3">
+                              <Award className="h-5 w-5 text-[#1769AA] mt-0.5 shrink-0" />
+                              <div>
+                                <p className="font-sans font-medium text-sm text-[#081D42]">
+                                  Partners
+                                </p>
+                                <p className="font-sans text-sm text-muted-foreground">
+                                  {project.partners}
+                                </p>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </Card>
 
-                      <div className="pt-2">
-                        <h5 className="font-heading font-semibold text-base mb-1">
-                          Key Outcomes
-                        </h5>
-                        <p className="font-sans text-sm text-muted-foreground">
-                          {project.outcomes}
-                        </p>
+                      {project.outcomes && (
+                        <div className="pt-2">
+                          <h5 className="font-heading font-semibold text-base mb-1">
+                            Key Outcomes
+                          </h5>
+                          <p className="font-sans text-sm text-muted-foreground">
+                            {project.outcomes}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="pt-3">
+                        <Button asChild className="group rounded-full px-6">
+                          <Link
+                            href={`/programs/${project.id}`}
+                            data-testid={`button-program-detail-${project.id}`}
+                          >
+                            <span>
+                              {featuredOnly ? "View Program" : "Explore Program"}
+                            </span>
+                            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                          </Link>
+                        </Button>
                       </div>
                     </div>
                   </div>

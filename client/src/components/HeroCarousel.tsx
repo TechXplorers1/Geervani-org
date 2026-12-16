@@ -4,7 +4,6 @@ import { Navigation, Pagination, Autoplay, EffectFade } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getPrograms } from "@/lib/rtdb";
 import type { Program } from "@shared/schema";
@@ -174,7 +173,7 @@ export default function HeroCarousel() {
                       <Button
                         size="lg"
                         variant="outline"
-                        className="font-sans font-medium text-base bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20"
+                        className="font-sans font-medium text-base bg-white/10 backdrop-blur-sm border-white/25 text-white hover:bg-[#1769AA]/80 hover:border-[#3B82C4] hover:text-white"
                         asChild
                         data-testid="button-hero-secondary"
                       >
@@ -188,24 +187,6 @@ export default function HeroCarousel() {
           </SwiperSlide>
         ))}
       </Swiper>
-
-      <button
-        onClick={() => swiper?.slidePrev()}
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-30 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white rounded-full p-3 transition-all"
-        data-testid="button-hero-prev"
-        aria-label="Previous slide"
-      >
-        <ChevronLeft className="h-6 w-6" />
-      </button>
-
-      <button
-        onClick={() => swiper?.slideNext()}
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white rounded-full p-3 transition-all"
-        data-testid="button-hero-next"
-        aria-label="Next slide"
-      >
-        <ChevronRight className="h-6 w-6" />
-      </button>
     </div>
   );
 }

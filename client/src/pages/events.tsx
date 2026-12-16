@@ -1,186 +1,161 @@
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "framer-motion";
+import { CalendarDays, Loader2 } from "lucide-react";
 import { getEvents } from "@/lib/rtdb";
-import { Event } from "@shared/schema";
+import {
+  buildEventMediaDatasets,
+  type EventImageItem,
+  type EventVideoItem,
+  type RawEventRecord,
+} from "@/lib/eventsMedia";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { motion } from "framer-motion";
-import { Calendar, MapPin, Clock } from "lucide-react";
-import { format } from "date-fns";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import EventMediaSection from "@/components/events/EventMediaSection";
+import ImageLightboxModal from "@/components/events/ImageLightboxModal";
+import YouTubeVideoModal from "@/components/events/YouTubeVideoModal";
 
 export default function EventsPage() {
-    const { data: events, isLoading } = useQuery<Event[]>({
-        queryKey: ["events"],
-        queryFn: getEvents,
-    });
+  const prefersReducedMotion = useReducedMotion();
+  const { data: events = [], isLoading } = useQuery<RawEventRecord[]>({
+    queryKey: ["events"],
+    queryFn: getEvents,
+  });
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-background flex flex-col">
-                <Header />
-                <main className="flex-1 flex items-center justify-center">
-                    <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
-                </main>
-                <Footer />
-            </div>
-        );
-    }
+  const [lightboxState, setLightboxState] = useState<{
+    items: EventImageItem[];
+    index: number | null;
+    showDate: boolean;
+  }>({ items: [], index: null, showDate: true });
 
-    const now = new Date();
+  const [videoModalState, setVideoModalState] = useState<{
+    video: EventVideoItem | null;
+    showDate: boolean;
+  }>({ video: null, showDate: true });
 
-    // Sort events: Upcoming (Ascending date), Past (Descending date)
-    const upcomingEvents = events
-        ?.filter((e) => new Date(e.date) >= now)
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) || [];
+  const { upcomingImages, upcomingVideos, pastImages, pastVideos } = useMemo(
+    () => buildEventMediaDatasets(events),
+    [events]
+  );
 
-    // "Current" events could be defined as today's events if needed, but usually incorporated in upcoming or separate.
-    // For simplicity, upcoming includes today.
+  const handleOpenImage = (
+    items: EventImageItem[],
+    indexInAll: number,
+    showDate = true
+  ) => {
+    setLightboxState({ items, index: indexInAll, showDate });
+  };
 
-    const pastEvents = events
-        ?.filter((e) => new Date(e.date) < now)
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()) || [];
-
+  if (isLoading) {
     return (
-        <div className="min-h-screen bg-background flex flex-col font-sans">
-            <Header />
-
-            <main className="flex-1 pt-24">
-                {/* Hero Section */}
-                <section className="relative py-20 bg-primary/5">
-                    <div className="container mx-auto px-4">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5 }}
-                            className="max-w-4xl mx-auto text-center"
-                        >
-                            <h1 className="font-heading font-bold text-4xl md:text-5xl lg:text-6xl text-slate-900 mb-6">
-                                Events & Workshops
-                            </h1>
-                            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-                                Join us in our upcoming events to learn, connect, and contribute to our cause.
-                            </p>
-                        </motion.div>
-                    </div>
-                </section>
-
-                {/* Upcoming Events */}
-                <section className="py-20">
-                    <div className="container mx-auto px-4">
-                        <div className="flex items-center gap-4 mb-12">
-                            <div className="h-8 w-1 bg-primary rounded-full" />
-                            <h2 className="font-heading font-bold text-3xl text-slate-900">
-                                Upcoming Events
-                            </h2>
-                        </div>
-
-                        {upcomingEvents.length > 0 ? (
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                {upcomingEvents.map((event, index) => (
-                                    <EventCard key={event.id} event={event} index={index} isUpcoming />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-12 bg-slate-50 rounded-xl">
-                                <p className="text-slate-500 text-lg">No upcoming events scheduled at the moment. Please check back later.</p>
-                            </div>
-                        )}
-                    </div>
-                </section>
-
-                {/* Past Events */}
-                <section className="py-20 bg-slate-50">
-                    <div className="container mx-auto px-4">
-                        <div className="flex items-center gap-4 mb-12">
-                            <div className="h-8 w-1 bg-slate-400 rounded-full" />
-                            <h2 className="font-heading font-bold text-3xl text-slate-600">
-                                Past Events
-                            </h2>
-                        </div>
-
-                        {pastEvents.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                                {pastEvents.map((event, index) => (
-                                    <EventCard key={event.id} event={event} index={index} />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="text-center py-12">
-                                <p className="text-slate-500">No past events found.</p>
-                            </div>
-                        )}
-                    </div>
-                </section>
-            </main>
-
-            <Footer />
-        </div>
+      <div className="min-h-screen bg-[#FFFFFF] flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center pt-[52px] md:pt-[60px]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#1769AA]" />
+        </main>
+        <Footer />
+      </div>
     );
-}
+  }
 
-function EventCard({ event, index, isUpcoming = false }: { event: Event; index: number; isUpcoming?: boolean }) {
-    const eventDate = new Date(event.date);
+  return (
+    <div className="min-h-screen bg-[#FFFFFF] flex flex-col font-sans overflow-x-hidden">
+      <Header />
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="h-full"
-        >
-            <Card className={`overflow-hidden h-full flex flex-col ${isUpcoming ? 'shadow-lg border-primary/20' : 'shadow hover:shadow-md'}`}>
-                <div className="relative aspect-video overflow-hidden">
-                    <img
-                        src={event.image}
-                        alt={event.title}
-                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                    {isUpcoming && (
-                        <div className="absolute top-4 right-4">
-                            <Badge className="bg-primary text-white hover:bg-primary/90 text-sm py-1 px-3">
-                                Upcoming
-                            </Badge>
-                        </div>
-                    )}
-                </div>
+      <main className="flex-1 pt-[52px] md:pt-[60px]">
+        {/* PAGE HERO SECTION */}
+        <section className="relative py-20 md:py-24 bg-[#EFF6FF] border-b border-[#3B82C4]/20 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#3B82C4]/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#1769AA]/10 blur-3xl"
+          />
 
-                <div className="flex-1 p-6 flex flex-col">
-                    <div className="flex items-start justify-between gap-4 mb-4">
-                        <div className="text-center px-4 py-2 bg-slate-100 rounded-lg min-w-[80px]">
-                            <span className="block text-sm font-bold text-slate-500 uppercase tracking-wider">
-                                {format(eventDate, "MMM")}
-                            </span>
-                            <span className="block text-3xl font-bold text-slate-900 leading-none mt-1">
-                                {format(eventDate, "d")}
-                            </span>
-                        </div>
-                        <h3 className="flex-1 font-heading font-bold text-xl leading-tight text-slate-900">
-                            {event.title}
-                        </h3>
-                    </div>
+          <div className="container relative z-10 mx-auto px-4 md:px-6">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="max-w-3xl mx-auto text-center space-y-5"
+            >
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] border border-[#3B82C4]/30 px-4 py-1.5 shadow-sm">
+                <CalendarDays
+                  className="h-3.5 w-3.5 text-[#1769AA]"
+                  aria-hidden="true"
+                />
+                <span className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-[#1769AA]">
+                  ROOTSPRING EVENTS
+                </span>
+              </div>
 
-                    <div className="space-y-3 mb-6 text-slate-600">
-                        <div className="flex items-center gap-2 text-sm">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span>{format(eventDate, "EEEE, MMMM do, yyyy")}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                            <Clock className="h-4 w-4 text-primary" />
-                            <span>{format(eventDate, "h:mm a")}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                            <MapPin className="h-4 w-4 text-primary" />
-                            <span>{event.location}</span>
-                        </div>
-                    </div>
+              <h1 className="font-heading font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-[#081D42]">
+                Events &amp; Workshops
+              </h1>
 
-                    <p className="text-slate-600 mb-6 line-clamp-3">
-                        {event.description}
-                    </p>
-                </div>
-            </Card>
-        </motion.div>
-    );
+              <p className="font-sans text-lg md:text-xl leading-relaxed text-[#52647D]">
+                Discover our journey through community events, workshops,
+                campaigns and initiatives that inspire meaningful change.
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* UPCOMING EVENTS SECTION */}
+        <EventMediaSection
+          id="upcoming-events"
+          accentLabel="Looking Ahead"
+          sectionTitle="Upcoming Events"
+          sectionSubtitle="Explore the activities, workshops and initiatives happening in our communities."
+          images={upcomingImages}
+          videos={upcomingVideos}
+          emptyTitle="No upcoming events at the moment."
+          emptyDescription="Stay connected with RootSpring for updates on our upcoming activities and community initiatives."
+          backgroundClassName="bg-[#FFFFFF]"
+          onOpenImage={(items, idx) => handleOpenImage(items, idx, true)}
+          onOpenVideo={(video) => setVideoModalState({ video, showDate: true })}
+        />
+
+        {/* PAST EVENTS SECTION */}
+        <EventMediaSection
+          id="past-events"
+          accentLabel="Media Archive"
+          sectionTitle="Past Events & Highlights"
+          sectionSubtitle="Take a look back at the moments, experiences and achievements that shaped our journey."
+          images={pastImages}
+          videos={pastVideos}
+          emptyTitle="No past event highlights available yet."
+          emptyDescription="Event photographs and video highlights from RootSpring workshops will appear here once published."
+          backgroundClassName="bg-[#EFF6FF]/65 border-t border-[#3B82C4]/15"
+          showDates={false}
+          onOpenImage={(items, idx) => handleOpenImage(items, idx, false)}
+          onOpenVideo={(video) => setVideoModalState({ video, showDate: false })}
+        />
+      </main>
+
+      {/* FULL-SCREEN IMAGE LIGHTBOX */}
+      <ImageLightboxModal
+        items={lightboxState.items}
+        currentIndex={lightboxState.index}
+        showDate={lightboxState.showDate}
+        onClose={() =>
+          setLightboxState({ items: [], index: null, showDate: true })
+        }
+        onNavigate={(nextIndex) =>
+          setLightboxState((prev) => ({ ...prev, index: nextIndex }))
+        }
+      />
+
+      {/* EMBEDDED YOUTUBE VIDEO MODAL */}
+      <YouTubeVideoModal
+        video={videoModalState.video}
+        showDate={videoModalState.showDate}
+        onClose={() => setVideoModalState({ video: null, showDate: true })}
+      />
+
+      <Footer />
+    </div>
+  );
 }

@@ -2,10 +2,9 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
 import { insertDonationSchema, type InsertDonation } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
-import { createDonation } from "@/lib/rtdb";
+import { launchRazorpayCheckout } from "@/lib/razorpay";
+import { TestPaymentDialog } from "@/components/TestPaymentDialog";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,29 +27,12 @@ type DonateSectionProps = {
   initialProgram?: InsertDonation["program"]; // "general" | "education" | "nutrition" | "healthcare"
 };
 
-// Helper: load Razorpay script dynamically
-const loadRazorpayScript = (): Promise<boolean> => {
-  return new Promise((resolve) => {
-    if (
-      document.querySelector(
-        'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-      )
-    ) {
-      resolve(true);
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-};
-
 export function DonateSection({ initialProgram }: DonateSectionProps) {
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState("");
+  const [isInitiating, setIsInitiating] = useState(false);
+  const [testCheckoutDonation, setTestCheckoutDonation] =
+    useState<InsertDonation | null>(null);
   const { toast } = useToast();
 
   const form = useForm<InsertDonation>({
@@ -69,114 +51,17 @@ export function DonateSection({ initialProgram }: DonateSectionProps) {
     }
   }, [initialProgram, form]);
 
-  const mutation = useMutation({
-    mutationFn: async (data: InsertDonation) => {
-      // Use finalAmount for saving on backend
-      const finalAmount =
-        data.amount && data.amount > 0
-          ? data.amount
-          : selectedAmount || parseInt(customAmount) || 0;
-
-      return await createDonation({
-        ...data,
-        amount: finalAmount,
-      });
-    },
-  });
-
-  const handleRazorpayPayment = async (
-    donation: InsertDonation,
-    donationId: string,
-    amount: number
-  ) => {
-    try {
-      // 1. Create Order on Server
-      const orderResponse = await apiRequest("POST", "/api/create-order", {
-        amount,
-        currency: "INR",
-      });
-      const orderData = await orderResponse.json();
-
-      const { orderId, keyId, amount: orderAmount } = orderData;
-
-      const loaded = await loadRazorpayScript();
-
-      if (!loaded) {
-        toast({
-          title: "Payment SDK failed to load",
-          description: "Please check your internet and try again.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      if (!(window as any).Razorpay) {
-        toast({
-          title: "Payment SDK not available",
-          description: "Razorpay SDK not found on window. Please retry.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      console.log("🟢 Initializing Razorpay with Order ID:", orderId);
-
-      const options: any = {
-        key: keyId, // Key ID from server
-        amount: orderAmount, // Amount from server (should match)
-        currency: "INR",
-        name: "RSF",
-        description: "Donation",
-        order_id: orderId, // Pass the Order ID here
-        handler: function (response: any) {
-          toast({
-            title: "Payment successful!",
-            description: `Payment ID: ${response.razorpay_payment_id}`,
-          });
-
-          // Reset form & state
-          form.reset();
-          setSelectedAmount(null);
-          setCustomAmount("");
-
-          // Redirect to invoice / receipt page
-          const query = new URLSearchParams({
-            donationId: donationId,
-            paymentId: response.razorpay_payment_id,
-            email: donation.donorEmail || "",
-            name: donation.donorName || "",
-            amount: String(amount),
-            program: donation.program || "general",
-          }).toString();
-
-          window.location.href = `/payment-success?${query}`;
-        },
-        prefill: {
-          name: donation.donorName || "",
-          email: donation.donorEmail || "",
-        },
-        notes: {
-          donationId,
-          program: donation.program || "general",
-        },
-        theme: {
-          color: "#16a34a",
-        },
-      };
-
-      const razorpay = new (window as any).Razorpay(options);
-      razorpay.open();
-    } catch (error: any) {
-      console.error("Payment initiation failed:", error);
-      toast({
-        title: "Payment Error",
-        description: "Failed to initiate secure payment. Please try again.",
-        variant: "destructive",
-      });
-    }
+  const resetFormAfterSuccess = (paymentId: string) => {
+    toast({
+      title: "Payment successful!",
+      description: `Payment ID: ${paymentId}`,
+    });
+    form.reset();
+    setSelectedAmount(null);
+    setCustomAmount("");
   };
 
-  const onSubmit = (data: InsertDonation) => {
+  const onSubmit = async (data: InsertDonation) => {
     const finalAmount = selectedAmount || parseInt(customAmount) || 0;
     if (finalAmount < 1) {
       toast({
@@ -187,28 +72,34 @@ export function DonateSection({ initialProgram }: DonateSectionProps) {
       return;
     }
 
-    // Also set into form data so backend gets correct amount
-    data.amount = finalAmount;
+    const payload: InsertDonation = {
+      ...data,
+      amount: finalAmount,
+    };
 
-    mutation.mutate(data, {
-      onSuccess: async (response: any) => {
-        const donationId = response?.data?.donationId || "";
-
-        toast({
-          title: "Donation initiated!",
-          description: "Opening Razorpay test payment...",
-        });
-
-        await handleRazorpayPayment(data, donationId, finalAmount);
-      },
-      onError: (error: any) => {
-        toast({
-          title: "Donation failed",
-          description: error?.message || "Please try again later.",
-          variant: "destructive",
-        });
-      },
-    });
+    setIsInitiating(true);
+    try {
+      await launchRazorpayCheckout(payload, finalAmount, {
+        onSuccess: (paymentId) => {
+          resetFormAfterSuccess(paymentId);
+        },
+        onError: (title, description) => {
+          toast({ title, description, variant: "destructive" });
+        },
+        onTestModeFallback: () => {
+          setTestCheckoutDonation(payload);
+        },
+      });
+    } catch (error: any) {
+      console.error("Payment initiation failed:", error);
+      toast({
+        title: "Payment Error",
+        description: "Failed to initiate secure payment. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsInitiating(false);
+    }
   };
 
   const handlePresetClick = (amount: number) => {
@@ -367,10 +258,10 @@ export function DonateSection({ initialProgram }: DonateSectionProps) {
                   type="submit"
                   size="lg"
                   className="w-full font-semibold"
-                  disabled={mutation.isPending}
+                  disabled={isInitiating}
                   data-testid="button-proceed-donation"
                 >
-                  {mutation.isPending ? (
+                  {isInitiating ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Processing...
@@ -389,6 +280,20 @@ export function DonateSection({ initialProgram }: DonateSectionProps) {
           </CardContent>
         </Card>
       </div>
+
+      <TestPaymentDialog
+        open={!!testCheckoutDonation}
+        onOpenChange={(open) => {
+          if (!open) setTestCheckoutDonation(null);
+        }}
+        donation={testCheckoutDonation}
+        onSuccess={(paymentId) => {
+          resetFormAfterSuccess(paymentId);
+        }}
+        onError={(title, description) => {
+          toast({ title, description, variant: "destructive" });
+        }}
+      />
     </section>
   );
 }

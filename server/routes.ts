@@ -12,10 +12,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid amount" });
       }
 
+      const keyId = process.env.RAZORPAY_KEY_ID || "";
+      const keySecret = process.env.RAZORPAY_KEY_SECRET || "";
+
+      if (!keyId || !keySecret) {
+        return res.status(503).json({
+          code: "RAZORPAY_NOT_CONFIGURED",
+          message: "Razorpay credentials are not configured.",
+        });
+      }
+
       // Initialize Razorpay
       const razorpay = new Razorpay({
-        key_id: process.env.RAZORPAY_KEY_ID || "",
-        key_secret: process.env.RAZORPAY_KEY_SECRET || "",
+        key_id: keyId,
+        key_secret: keySecret,
       });
 
       const options = {
@@ -30,14 +40,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         orderId: order.id,
         amount: order.amount,
         currency: order.currency,
-        keyId: process.env.RAZORPAY_KEY_ID,
+        keyId,
       });
     } catch (error: any) {
+      const statusCode = error?.statusCode || 500;
+      const errorDesc =
+        error?.error?.description || error?.message || "Failed to create payment order";
       console.error("Razorpay Error Details:", JSON.stringify(error, null, 2));
-      console.error("Razorpay Error Message:", error.message);
-      res.status(500).json({
+
+      if (statusCode === 401) {
+        return res.status(401).json({
+          code: "RAZORPAY_AUTH_FAILED",
+          message: "Razorpay authentication failed.",
+          details: errorDesc,
+        });
+      }
+
+      res.status(statusCode).json({
+        code: "RAZORPAY_ORDER_FAILED",
         message: "Failed to create payment order",
-        details: error.message
+        details: errorDesc,
       });
     }
   });

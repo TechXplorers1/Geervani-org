@@ -130,9 +130,9 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative bg-card border-t border-card-border overflow-hidden">
+    <footer className="relative bg-[#081D42] text-[#FFFFFF] border-t border-[#1769AA]/30 overflow-hidden">
       {/* background pattern */}
-      <div className="absolute inset-0 opacity-5">
+      <div className="absolute inset-0 opacity-10 text-[#3B82C4] pointer-events-none">
         <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern
@@ -164,15 +164,14 @@ export default function Footer() {
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
           >
-            <div className="flex items-center space-x-2 mb-4">
+            <div className="mb-4">
               <img
                 src="/logo.png"
-                alt="RSF Logo"
-                className="w-16 h-16 rounded-md shadow-sm"
+                alt="RSF Rootspring Foundation Logo"
+                className="h-14 md:h-16 w-auto object-contain brightness-0 invert"
               />
-              <h3 className="font-heading font-bold text-xl">RSF</h3>
             </div>
-            <p className="text-muted-foreground mb-4 font-sans text-sm">
+            <p className="text-[#EFF6FF]/80 mb-4 font-sans text-sm leading-relaxed">
               Community Advocacy for Gender and Development. Empowering Indian
               communities through sustainable programs and initiatives.
             </p>
@@ -180,7 +179,7 @@ export default function Footer() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9"
+                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
                 data-testid="button-social-facebook"
                 aria-label="Facebook"
               >
@@ -189,7 +188,7 @@ export default function Footer() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9"
+                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
                 data-testid="button-social-twitter"
                 aria-label="Twitter"
               >
@@ -198,7 +197,7 @@ export default function Footer() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9"
+                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
                 data-testid="button-social-instagram"
                 aria-label="Instagram"
               >
@@ -207,7 +206,7 @@ export default function Footer() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9"
+                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
                 data-testid="button-social-linkedin"
                 aria-label="LinkedIn"
               >
@@ -223,7 +222,7 @@ export default function Footer() {
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.1 }}
           >
-            <h4 className="font-heading font-semibold text-lg mb-4">
+            <h4 className="font-heading font-semibold text-lg mb-4 text-[#FFFFFF]">
               Quick Links
             </h4>
             <ul className="space-y-2">
@@ -231,7 +230,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link href={link.href}>
                     <a
-                      className="text-muted-foreground hover:text-primary transition-colors font-sans text-sm"
+                      className="text-[#EFF6FF]/80 hover:text-[#FFFFFF] transition-colors font-sans text-sm"
                       data-testid={`link-footer-${link.label
                         .toLowerCase()
                         .replace(/\s+/g, "-")}`}
@@ -251,7 +250,7 @@ export default function Footer() {
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.2 }}
           >
-            <h4 className="font-heading font-semibold text-lg mb-4">
+            <h4 className="font-heading font-semibold text-lg mb-4 text-[#FFFFFF]">
               Our Programs
             </h4>
             <ul className="space-y-2">
@@ -259,7 +258,7 @@ export default function Footer() {
                 <li key={program.label}>
                   <a
                     href={program.href}
-                    className="text-muted-foreground hover:text-primary transition-colors font-sans text-sm"
+                    className="text-[#EFF6FF]/80 hover:text-[#FFFFFF] transition-colors font-sans text-sm"
                     data-testid={`link-program-${program.label
                       .toLowerCase()
                       .replace(/\s+/g, "-")}`}
@@ -278,28 +277,28 @@ export default function Footer() {
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.3 }}
           >
-            <h4 className="font-heading font-semibold text-lg mb-4">
+            <h4 className="font-heading font-semibold text-lg mb-4 text-[#FFFFFF]">
               Stay Connected
             </h4>
-            <p className="text-muted-foreground mb-4 font-sans text-sm">
+            <p className="text-[#EFF6FF]/80 mb-4 font-sans text-sm">
               Subscribe to our newsletter for updates on our programs and
               impact.
             </p>
-            <form onSubmit={handleSubscribe} className="space-y-2">
+            <form onSubmit={handleSubscribe} className="space-y-2.5">
               <Input
                 type="email"
                 placeholder="Your email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="font-sans"
+                className="font-sans bg-[#081D42]/60 border-[#3B82C4]/45 text-[#FFFFFF] placeholder:text-[#EFF6FF]/55 focus-visible:ring-[#3B82C4]"
                 data-testid="input-newsletter-email"
                 aria-label="Email address"
               />
               <Button
                 type="submit"
                 variant="default"
-                className="w-full font-sans font-medium"
+                className="w-full font-sans font-semibold bg-[#1769AA] hover:bg-[#3B82C4] text-[#FFFFFF] border-[#1769AA]"
                 disabled={newsletterMutation.isPending}
                 data-testid="button-newsletter-subscribe"
               >
@@ -307,36 +306,36 @@ export default function Footer() {
               </Button>
             </form>
             <div className="mt-4 space-y-2">
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                <Mail className="h-4 w-4" />
+              <div className="flex items-center space-x-2 text-sm text-[#EFF6FF]/85">
+                <Mail className="h-4 w-4 text-[#3B82C4] shrink-0" />
                 <span className="font-sans">inquiries@techxplorers.in</span>
               </div>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                <Phone className="h-4 w-4" />
+              <div className="flex items-center space-x-2 text-sm text-[#EFF6FF]/85">
+                <Phone className="h-4 w-4 text-[#3B82C4] shrink-0" />
                 <span className="font-sans">+91 85220 90765</span>
               </div>
-              <div className="flex items-start space-x-2 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4 mt-0.5" />
+              <div className="flex items-start space-x-2 text-sm text-[#EFF6FF]/85">
+                <MapPin className="h-4 w-4 mt-0.5 text-[#3B82C4] shrink-0" />
                 <span className="font-sans">Maruthi Nagar 3rd cross, Near Panda Mini mart, Anantapur, 515001</span>
               </div>
             </div>
           </motion.div>
         </div>
 
-        <div className="border-t border-border pt-8">
+        <div className="border-t border-[#3B82C4]/25 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-center md:text-left">
-              <p className="text-sm text-muted-foreground font-sans">
+              <p className="text-sm text-[#EFF6FF]/80 font-sans">
                 © {new Date().getFullYear()} RSF. All rights reserved.
               </p>
 
-              <p className="text-sm text-muted-foreground font-sans mt-2">
+              <p className="text-sm text-[#EFF6FF]/80 font-sans mt-2">
                 Developed by{" "}
                 <a
                   href="https://techxplorers.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold hover:text-primary transition-colors"
+                  className="font-semibold text-[#FFFFFF] hover:text-[#3B82C4] transition-colors"
                 >
                   TechXplorers Private Limited
                 </a>
@@ -347,7 +346,7 @@ export default function Footer() {
               <button
                 type="button"
                 onClick={() => setOpenModal("privacy")}
-                className="text-sm text-muted-foreground hover:text-primary transition-colors font-sans"
+                className="text-sm text-[#EFF6FF]/80 hover:text-[#FFFFFF] transition-colors font-sans"
               >
                 Privacy Policy
               </button>
@@ -355,7 +354,7 @@ export default function Footer() {
               <button
                 type="button"
                 onClick={() => setOpenModal("terms")}
-                className="text-sm text-muted-foreground hover:text-primary transition-colors font-sans"
+                className="text-sm text-[#EFF6FF]/80 hover:text-[#FFFFFF] transition-colors font-sans"
               >
                 Terms of Service
               </button>
@@ -371,11 +370,11 @@ export default function Footer() {
             aria-modal="true"
             aria-labelledby="policy-dialog-title"
           >
-            <div className="relative w-full max-w-lg rounded-xl bg-background p-6 shadow-lg max-h-[80vh] flex flex-col">
+            <div className="relative w-full max-w-lg rounded-xl bg-[#FFFFFF] text-[#081D42] p-6 shadow-lg max-h-[80vh] flex flex-col">
               <button
                 type="button"
                 onClick={() => setOpenModal(null)}
-                className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border hover:bg-accent"
+                className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#3B82C4]/30 text-[#081D42] hover:bg-[#EFF6FF]"
                 aria-label="Close dialog"
               >
                 <X className="h-4 w-4" />
@@ -383,12 +382,12 @@ export default function Footer() {
 
               <h2
                 id="policy-dialog-title"
-                className="font-heading text-lg font-semibold mb-3 pr-8"
+                className="font-heading text-lg font-semibold mb-3 pr-8 text-[#081D42]"
               >
                 {renderModalTitle()}
               </h2>
 
-              <div className="mt-1 space-y-3 text-sm text-muted-foreground overflow-y-auto pr-2">
+              <div className="mt-1 space-y-3 text-sm text-[#52647D] overflow-y-auto pr-2">
                 {renderModalContent()}
               </div>
 

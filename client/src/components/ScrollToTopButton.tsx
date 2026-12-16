@@ -25,7 +25,7 @@ export default function ScrollToTopButton() {   // 👈 default export
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 p-3 rounded-full bg-primary shadow-lg text-primary-foreground hover:bg-primary/90 transition-all z-50"
+      className="fixed bottom-6 right-6 p-3 rounded-full bg-[#081D42] shadow-lg text-[#FFFFFF] hover:bg-[#1769AA] transition-all z-50"
     >
       <ArrowUp className="h-5 w-5" />
     </button>

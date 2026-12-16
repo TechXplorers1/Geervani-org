@@ -13,7 +13,7 @@ export default function TrusteesSection() {
     if (isLoading) {
         return (
             <div className="flex justify-center py-12">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#1769AA]" />
             </div>
         );
     }
@@ -27,7 +27,7 @@ export default function TrusteesSection() {
     }, {} as Record<string, Trustee[]>) || {};
 
     return (
-        <section id="trustees" className="py-20 bg-slate-50">
+        <section id="trustees" className="py-20 bg-[#EFF6FF]">
             <div className="container mx-auto px-4">
                 {Object.entries(groupedTrustees).map(([category, items], catIndex) => (
                     <div key={category} className="mb-16 last:mb-0">
@@ -38,10 +38,10 @@ export default function TrusteesSection() {
                             transition={{ duration: 0.6 }}
                             className="text-center mb-12"
                         >
-                            <h2 className="font-heading font-bold text-3xl md:text-4xl text-primary mb-4">
+                            <h2 className="font-heading font-bold text-3xl md:text-4xl text-[#081D42] mb-4">
                                 {category}
                             </h2>
-                            <div className="h-1 w-20 bg-accent mx-auto rounded-full" />
+                            <div className="h-1 w-20 bg-[#1769AA] mx-auto rounded-full" />
                         </motion.div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -64,10 +64,10 @@ export default function TrusteesSection() {
                                     <div className="p-6">
                                         <div className="flex justify-between items-start mb-2">
                                             <div>
-                                                <h3 className="font-heading font-semibold text-xl text-slate-900">
+                                                <h3 className="font-heading font-semibold text-xl text-[#081D42]">
                                                     {trustee.name}
                                                 </h3>
-                                                <p className="text-secondary font-medium text-sm">
+                                                <p className="text-[#1769AA] font-medium text-sm">
                                                     {trustee.role}
                                                 </p>
                                             </div>
@@ -76,13 +76,13 @@ export default function TrusteesSection() {
                                                     href={trustee.linkedin}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="text-slate-400 hover:text-[#0077b5] transition-colors"
+                                                    className="text-[#52647D] hover:text-[#1769AA] transition-colors"
                                                 >
                                                     <Linkedin className="h-5 w-5" />
                                                 </a>
                                             )}
                                         </div>
-                                        <p className="text-slate-600 text-sm mt-3 leading-relaxed">
+                                        <p className="text-[#52647D] text-sm mt-3 leading-relaxed">
                                             {trustee.bio}
                                         </p>
                                     </div>
