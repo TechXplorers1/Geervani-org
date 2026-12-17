@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { getProjects, createProject, updateProject, deleteProject } from "@/lib/rtdb";
+import { getProjectFallbackImage } from "@/lib/projectUtils";
 import type { Project, InsertProject } from "@shared/schema";
 import AdminLayout from "@/components/AdminLayout";
 import {
@@ -148,11 +149,13 @@ export default function AdminProjects() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const resolvedImage =
+      image.trim() || getProjectFallbackImage({ title, category, description });
     const data: InsertProject = {
       title,
       category,
       description,
-      image,
+      image: resolvedImage,
       duration,
       beneficiaries,
       partners,

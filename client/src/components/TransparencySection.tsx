@@ -244,13 +244,6 @@ export default function TransparencySection() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] border border-[#3B82C4]/30 px-3.5 py-1.5 shadow-sm mb-4">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#1769AA]" aria-hidden="true" />
-            <span className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769AA]">
-              Accountability &amp; Governance
-            </span>
-          </div>
-
           <h2 className="font-heading font-bold text-3xl md:text-4xl lg:text-[42px] leading-tight tracking-tight text-[#081D42] mb-4">
             Transparency &amp; Reports
           </h2>

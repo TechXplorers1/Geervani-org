@@ -37,24 +37,24 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [location, navigate] = useLocation();
   const { logout } = useAuth();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     const confirmed = window.confirm("Are you sure you want to logout?");
     if (!confirmed) return;
 
-    logout();
+    await logout();
     navigate("/admin/login");
   };
 
   return (
-    <div className="min-h-screen flex bg-muted/10">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex bg-muted/10">
       {/* Sidebar */}
-      <aside className="hidden md:flex md:w-64 flex-col border-r border-[#1769AA]/25 bg-[#081D42] text-slate-100">
-        <div className="px-6 py-4 border-b border-[#1769AA]/25">
+      <aside className="hidden md:flex md:w-64 md:shrink-0 md:h-screen flex-col border-r border-[#1769AA]/25 bg-[#081D42] text-slate-100">
+        <div className="shrink-0 px-6 py-4 border-b border-[#1769AA]/25">
           <h1 className="font-heading font-bold text-xl text-white">RSF Admin</h1>
           <p className="text-xs text-[#EFF6FF]/75">Internal dashboard</p>
         </div>
 
-        <nav className="flex-1 px-2 py-4 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto px-2 py-4 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location === item.href;
@@ -75,7 +75,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#1769AA]/25">
+        <div className="shrink-0 mt-auto p-4 border-t border-[#1769AA]/25 bg-[#081D42]">
           <Button
             variant="ghost"
             size="sm"
@@ -89,9 +89,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col md:h-screen md:overflow-hidden">
         {/* Top bar */}
-        <header className="h-14 border-b flex items-center justify-between px-4 md:px-6 bg-white">
+        <header className="h-14 shrink-0 border-b flex items-center justify-between px-4 md:px-6 bg-white">
           <h2 className="font-heading font-semibold text-lg">Admin Dashboard</h2>
           <Link href="/">
             <Button variant="outline" size="sm" className="hidden sm:inline-flex">
@@ -102,7 +102,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Content */}
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">{children}</main>
       </div>
     </div>
   );

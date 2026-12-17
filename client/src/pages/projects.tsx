@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card } from "@/components/ui/card";
@@ -7,8 +7,32 @@ import { Calendar, Users, Award } from "lucide-react";
 
 import { useQuery } from "@tanstack/react-query";
 import { getProjects } from "@/lib/rtdb";
+import { getProjectFallbackImage } from "@/lib/projectUtils";
 import type { Project } from "@shared/schema";
 import { Loader2 } from "lucide-react";
+
+function ProjectImage({ project }: { project: Project }) {
+  const fallbackSrc = getProjectFallbackImage(project);
+  const initialSrc = project.image?.trim() || fallbackSrc;
+  const [src, setSrc] = useState(initialSrc);
+
+  useEffect(() => {
+    setSrc(project.image?.trim() || fallbackSrc);
+  }, [project.image, fallbackSrc]);
+
+  return (
+    <img
+      src={src}
+      alt={project.title}
+      onError={() => {
+        if (src !== fallbackSrc) {
+          setSrc(fallbackSrc);
+        }
+      }}
+      className="absolute inset-0 w-full h-full object-cover"
+    />
+  );
+}
 
 export default function Projects() {
   const { data: projects, isLoading } = useQuery<Project[]>({
@@ -43,7 +67,7 @@ export default function Projects() {
 
       <main className="pt-[52px] md:pt-[60px]">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-32 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF]">
+        <section className="relative py-10 md:py-16 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF]">
           <div className="container mx-auto px-4">
             <motion.div
               className="max-w-4xl mx-auto text-center"
@@ -51,7 +75,7 @@ export default function Projects() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
             >
-              <h1 className="font-heading font-bold text-4xl md:text-5xl lg:text-6xl mb-6">
+              <h1 className="font-heading font-bold text-4xl md:text-5xl lg:text-6xl mb-4">
                 Our Projects
               </h1>
               <p className="font-sans text-lg md:text-xl text-muted-foreground">
@@ -62,9 +86,9 @@ export default function Projects() {
         </section>
 
         {/* Projects Section */}
-        <section className="py-16 md:py-24 bg-background">
+        <section className="py-10 md:py-14 bg-background">
           <div className="container mx-auto px-4">
-            <div className="space-y-16">
+            <div className="space-y-12">
               {projects.map((project, index) => (
                 <motion.div
                   key={project.id}
@@ -83,14 +107,10 @@ export default function Projects() {
                     >
                       {/* Full Image Section */}
                       <div
-                        className={`relative w-full lg:min-h-[450px] ${index % 2 === 1 ? "lg:col-start-2" : ""
+                        className={`relative w-full min-h-[260px] sm:min-h-[320px] lg:min-h-[450px] ${index % 2 === 1 ? "lg:col-start-2" : ""
                           }`}
                       >
-                        <img
-                          src={project.image}
-                          alt={project.title}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
+                        <ProjectImage project={project} />
                         <div className="absolute top-6 left-6">
                           <span className="bg-[#081D42] text-[#FFFFFF] px-4 py-1 rounded-full text-sm font-medium shadow-md">
                             {project.category}

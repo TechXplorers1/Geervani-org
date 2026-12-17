@@ -22,7 +22,38 @@ import {
   isProgramPublished,
   toStringArray,
 } from "@/lib/programUtils";
+import ImpactInActionGallery, {
+  type ImpactGalleryItem,
+} from "@/components/ImpactInActionGallery";
 import type { Program } from "@shared/schema";
+
+const FALLBACK_IMPACT_ITEMS: ImpactGalleryItem[] = [
+  {
+    image: "/images/hero_indian_women_empowerment_v2.png",
+    title: "Women's Empowerment",
+    category: "Economic Development",
+  },
+  {
+    image: "/images/hero_indian_youth_education_v2.png",
+    title: "Youth Education",
+    category: "Education",
+  },
+  {
+    image: "/images/hero_indian_community_health_v2.png",
+    title: "Community Health",
+    category: "Health",
+  },
+  {
+    image: "/images/project_clean_water_sanitation_india.jpg",
+    title: "Clean Water Access",
+    category: "Infrastructure",
+  },
+  {
+    image: "/images/program_rural_development.png",
+    title: "Rural Development",
+    category: "Community",
+  },
+];
 
 type ProgramsSectionProps = {
   featuredOnly?: boolean;
@@ -42,10 +73,24 @@ export default function ProgramsSection({
       : isProgramPublished(program)
   );
 
-  const galleryImages = visiblePrograms.flatMap((p) => {
+  const rawGalleryItems: ImpactGalleryItem[] = visiblePrograms.flatMap((p) => {
     const extras = toStringArray(p.galleryImages);
-    return [p.image, ...extras].filter(Boolean);
+    return [p.image, ...extras]
+      .filter((img): img is string => Boolean(img && img.trim()))
+      .map((image) => ({
+        image,
+        title: p.title,
+        category: p.category,
+      }));
   });
+
+  const galleryItems: ImpactGalleryItem[] = [...rawGalleryItems];
+  for (const fallback of FALLBACK_IMPACT_ITEMS) {
+    if (galleryItems.length >= 5) break;
+    if (!galleryItems.some((item) => item.image === fallback.image)) {
+      galleryItems.push(fallback);
+    }
+  }
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const handleImageClick = (index: number) => {
@@ -58,14 +103,14 @@ export default function ProgramsSection({
 
   const showPrevImage = () => {
     setSelectedImageIndex((prev) =>
-      prev !== null ? (prev === 0 ? galleryImages.length - 1 : prev - 1) : prev
+      prev !== null ? (prev === 0 ? galleryItems.length - 1 : prev - 1) : prev
     );
   };
 
   const showNextImage = () => {
     setSelectedImageIndex((prev) =>
       prev !== null
-        ? prev === galleryImages.length - 1
+        ? prev === galleryItems.length - 1
           ? 0
           : prev + 1
         : prev
@@ -267,10 +312,10 @@ export default function ProgramsSection({
       </section>
 
       {/* Gallery Section */}
-      <section className="py-16 md:py-24 bg-muted/30">
+      <section className="py-16 md:py-24 bg-muted/30 overflow-hidden">
         <div className="container mx-auto px-4">
           <motion.div
-            className="text-center mb-12"
+            className="text-center mb-10 md:mb-12"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -285,45 +330,16 @@ export default function ProgramsSection({
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
-            {galleryImages.map((image, index) => (
-              <motion.div
-                key={index}
-                className="relative overflow-hidden rounded-xl group cursor-pointer aspect-[4/3] max-h-52 bg-background/40 border border-border/60 shadow-sm hover:shadow-xl transition-all duration-300"
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.45,
-                  delay: index * 0.05,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={{ scale: 1.02, translateY: -4 }}
-                onClick={() => handleImageClick(index)}
-                data-testid={`gallery-image-${index}`}
-              >
-                <img
-                  src={image}
-                  alt={`Program gallery ${index + 1}`}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-1">
-                  <p className="text-white font-sans font-semibold tracking-wide text-sm uppercase">
-                    View Image
-                  </p>
-                  <span className="text-xs text-white/80">
-                    Click to expand
-                  </span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          <ImpactInActionGallery
+            items={galleryItems}
+            onOpenLightbox={handleImageClick}
+          />
         </div>
       </section>
 
       {/* Lightbox Modal */}
       <AnimatePresence>
-        {selectedImageIndex !== null && (
+        {selectedImageIndex !== null && galleryItems[selectedImageIndex] && (
           <motion.div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
             initial={{ opacity: 0 }}
@@ -365,8 +381,8 @@ export default function ProgramsSection({
               <div className="flex flex-col items-center gap-4">
                 <div className="w-full max-h-[70vh] flex items-center justify-center">
                   <img
-                    src={galleryImages[selectedImageIndex]}
-                    alt={`Full view ${selectedImageIndex + 1}`}
+                    src={galleryItems[selectedImageIndex].image}
+                    alt={galleryItems[selectedImageIndex].title}
                     className="w-full max-h-[70vh] object-contain rounded-xl"
                   />
                 </div>
@@ -374,7 +390,8 @@ export default function ProgramsSection({
                 {/* Caption / Info */}
                 <div className="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-sm font-sans text-muted-foreground">
                   <span>
-                    Image {selectedImageIndex + 1} of {galleryImages.length}
+                    {galleryItems[selectedImageIndex].title} · Image{" "}
+                    {selectedImageIndex + 1} of {galleryItems.length}
                   </span>
                   <span className="text-xs md:text-sm">
                     Tip: Use ← → keys or swipe (on touchpad) to navigate

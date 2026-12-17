@@ -1,6 +1,7 @@
 import { db } from "../firebase";
 import { ref, set, push, get, child, update, remove } from "firebase/database";
 import { normalizeProgram } from "./programUtils";
+import { normalizeProject } from "./projectUtils";
 import type {
     InsertContactMessage,
     InsertNewsletterSubscription,
@@ -133,10 +134,11 @@ export async function deleteProgram(id: string) {
 
 // Projects
 export async function getProjects(): Promise<Project[]> {
-    return getList<Project>('projects');
+    const list = await getList<Project>('projects');
+    return list.map(normalizeProject);
 }
 export async function createProject(project: any) {
-    return createItem<Project>('projects', project);
+    return createItem<Project>('projects', normalizeProject(project));
 }
 export async function updateProject(id: string, project: Partial<Project>) {
     return updateItem<Project>('projects', id, project);
@@ -161,10 +163,20 @@ export async function deleteStory(id: string) {
 
 // Team (Staff)
 export async function getStaff(): Promise<Staff[]> {
-    return getList<Staff>('staff');
+    try {
+        const list = await getList<Staff>('staff');
+        if (list.length > 0) return list;
+    } catch {
+        // Fallback to 'team' path if 'staff' is not readable
+    }
+    try {
+        return await getList<Staff>('team');
+    } catch {
+        return [];
+    }
 }
 export async function getTeam(): Promise<Staff[]> {
-    return getList<Staff>('staff');
+    return getStaff();
 }
 export async function createTeamMember(member: any) {
     return createItem<Staff>('staff', member);

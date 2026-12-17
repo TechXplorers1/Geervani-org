@@ -438,10 +438,6 @@ export default function TestimonialsSection() {
           transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 lg:-mt-[148px] xl:-mt-[168px] max-w-[540px] xl:max-w-[660px] mx-auto text-center px-3"
         >
-          <span className="inline-flex items-center justify-center rounded-full border border-[#3B82C4]/30 bg-[#FFFFFF] px-4 py-1.5 font-sans text-xs font-medium text-[#52647D] shadow-sm mb-4">
-            Testimonials
-          </span>
-
           <h2
             id="testimonials-heading"
             className="font-heading text-2xl sm:text-3xl lg:text-[24px] xl:text-[29px] font-bold leading-[1.2] tracking-tight text-[#081D42]"

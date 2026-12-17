@@ -129,11 +129,11 @@ export default function ImageLightboxModal({
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-5xl flex flex-col items-center gap-4"
           >
-            <div className="w-full max-h-[68vh] flex items-center justify-center rounded-2xl overflow-hidden bg-[#081D42] border border-[#3B82C4]/30 shadow-2xl">
+            <div className="w-full h-[50vh] sm:h-[65vh] max-h-[68vh] rounded-2xl overflow-hidden border border-[#3B82C4]/30 shadow-2xl">
               <img
                 src={activeItem.imageUrl}
                 alt={activeItem.title}
-                className="max-h-[68vh] w-auto max-w-full object-contain"
+                className="w-full h-full object-cover"
               />
             </div>
 

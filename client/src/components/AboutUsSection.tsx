@@ -6,7 +6,6 @@ import {
   Award,
   CheckCircle2,
   Lightbulb,
-  Sprout,
   TrendingUp,
 } from "lucide-react";
 
@@ -176,14 +175,6 @@ export default function AboutUsSection() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            {/* Small Label */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EFF6FF] border border-[#3B82C4]/25">
-              <Sprout className="h-4 w-4 text-[#1769AA]" aria-hidden="true" />
-              <span className="text-xs font-heading font-bold uppercase tracking-[0.16em] text-[#1769AA]">
-                ABOUT US
-              </span>
-            </div>
-
             {/* Main Heading */}
             <h2 className="font-heading font-bold text-3xl sm:text-4xl lg:text-[42px] leading-[1.18] tracking-tight text-[#081D42]">
               Growing Together. Creating Lasting Change.

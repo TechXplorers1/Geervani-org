@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/form";
 import {
   ArrowRight,
-  Heart,
   Loader2,
   Lock,
   ShieldCheck,
@@ -142,13 +141,6 @@ export default function SupportOurCauseSection() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] border border-[#3B82C4]/30 px-3.5 py-1.5 shadow-sm">
-              <Heart className="h-3.5 w-3.5 text-[#1769AA]" aria-hidden="true" />
-              <span className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769AA]">
-                MAKE AN IMPACT
-              </span>
-            </div>
-
             <div className="space-y-2">
               <h2 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight tracking-tight text-[#081D42]">
                 Support Our Cause

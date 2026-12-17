@@ -2,7 +2,7 @@
 import { Link } from "wouter";
 import {
   Facebook,
-  Twitter,
+  Youtube,
   Instagram,
   Linkedin,
   Mail,
@@ -66,6 +66,33 @@ export default function Footer() {
     { href: "/#programs", label: "Youth Development" },
     { href: "/#programs", label: "Community Health" },
     { href: "/#programs", label: "Economic Empowerment" },
+  ];
+
+  const socialLinks = [
+    {
+      name: "Facebook",
+      href: "https://www.facebook.com/profile.php?id=61597323382715",
+      icon: Facebook,
+      testId: "button-social-facebook",
+    },
+    {
+      name: "YouTube",
+      href: "https://www.youtube.com/@rootspringfoundation",
+      icon: Youtube,
+      testId: "button-social-youtube",
+    },
+    {
+      name: "Instagram",
+      href: "https://www.instagram.com/rootspringfoundation/",
+      icon: Instagram,
+      testId: "button-social-instagram",
+    },
+    {
+      name: "LinkedIn",
+      href: "https://www.linkedin.com/in/root-spring-438971453/",
+      icon: Linkedin,
+      testId: "button-social-linkedin",
+    },
   ];
 
   const renderModalTitle = () => {
@@ -155,8 +182,8 @@ export default function Footer() {
         </svg>
       </div>
 
-      <div className="container mx-auto px-4 py-12 relative">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+      <div className="container mx-auto px-4 pt-12 pb-8 relative">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-6">
           {/* Brand + social */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -176,42 +203,28 @@ export default function Footer() {
               communities through sustainable programs and initiatives.
             </p>
             <div className="flex space-x-3">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
-                data-testid="button-social-facebook"
-                aria-label="Facebook"
-              >
-                <Facebook className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
-                data-testid="button-social-twitter"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
-                data-testid="button-social-instagram"
-                aria-label="Instagram"
-              >
-                <Instagram className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40"
-                data-testid="button-social-linkedin"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="h-4 w-4" />
-              </Button>
+              {socialLinks.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <Button
+                    key={social.name}
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 text-[#EFF6FF]/80 hover:text-[#FFFFFF] hover:bg-[#1769AA]/40 hover:border-[#3B82C4]/40 transition-all duration-200 hover:-translate-y-0.5"
+                    data-testid={social.testId}
+                  >
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.name}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  </Button>
+                );
+              })}
             </div>
           </motion.div>
 
@@ -322,27 +335,25 @@ export default function Footer() {
           </motion.div>
         </div>
 
-        <div className="border-t border-[#3B82C4]/25 pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="text-center md:text-left">
-              <p className="text-sm text-[#EFF6FF]/80 font-sans">
-                © {new Date().getFullYear()} RSF. All rights reserved.
-              </p>
+        <div className="border-t border-[#3B82C4]/25 pt-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-3 md:gap-4">
+            <p className="text-sm text-[#EFF6FF]/80 font-sans text-center md:text-left">
+              © {new Date().getFullYear()} RSF. All rights reserved.
+            </p>
 
-              <p className="text-sm text-[#EFF6FF]/80 font-sans mt-2">
-                Developed by{" "}
-                <a
-                  href="https://techxplorers.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#FFFFFF] hover:text-[#3B82C4] transition-colors"
-                >
-                  TechXplorers Private Limited
-                </a>
-              </p>
-            </div>
+            <p className="text-sm text-[#EFF6FF]/80 font-sans text-center">
+              Design &amp; Developed by{" "}
+              <a
+                href="https://techxplorers.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#FFFFFF] hover:text-[#3B82C4] transition-colors"
+              >
+                TechXplorers Private Limited
+              </a>
+            </p>
 
-            <div className="flex space-x-6">
+            <div className="flex items-center justify-center md:justify-end space-x-6">
               <button
                 type="button"
                 onClick={() => setOpenModal("privacy")}

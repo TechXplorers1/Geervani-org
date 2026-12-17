@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { getEvents } from "@/lib/rtdb";
 import {
   buildEventMediaDatasets,
@@ -81,16 +81,6 @@ export default function EventsPage() {
               transition={{ duration: 0.5 }}
               className="max-w-3xl mx-auto text-center space-y-5"
             >
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] border border-[#3B82C4]/30 px-4 py-1.5 shadow-sm">
-                <CalendarDays
-                  className="h-3.5 w-3.5 text-[#1769AA]"
-                  aria-hidden="true"
-                />
-                <span className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-[#1769AA]">
-                  ROOTSPRING EVENTS
-                </span>
-              </div>
-
               <h1 className="font-heading font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-[#081D42]">
                 Events &amp; Workshops
               </h1>

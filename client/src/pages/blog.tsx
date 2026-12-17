@@ -103,10 +103,10 @@ export default function Blog() {
 
       <main className="pt-[52px] md:pt-[60px]">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-32 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF] flex flex-col justify-center items-center text-center">
+        <section className="relative py-10 md:py-16 bg-gradient-to-br from-[#EFF6FF] to-[#FFFFFF] flex flex-col justify-center items-center text-center">
           <div className="container mx-auto px-4 flex flex-col justify-center items-center text-center">
             <motion.div
-              className="max-w-4xl mx-auto flex flex-col justify-center items-center text-center gap-6"
+              className="max-w-4xl mx-auto flex flex-col justify-center items-center text-center gap-4"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
@@ -122,10 +122,10 @@ export default function Blog() {
         </section>
 
         {/* Blog List Section */}
-        <section className="py-16 md:py-24 bg-background">
+        <section className="py-10 md:py-14 bg-background">
           <div className="container mx-auto px-4 max-w-7xl">
             {/* Categories Filter */}
-            <div className="flex flex-wrap justify-center gap-3 mb-12">
+            <div className="flex flex-wrap justify-center gap-3 mb-8">
               {categories.map((category) => {
                 const isActive = activeCategory === category;
                 return (

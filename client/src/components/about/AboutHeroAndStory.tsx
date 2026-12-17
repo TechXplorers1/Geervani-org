@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { ArrowDownRight, ArrowRight, Quote, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Quote } from "lucide-react";
 
 type AboutHeroAndStoryProps = {
   storyBody?: string;
@@ -68,18 +68,6 @@ export default function AboutHeroAndStory({
 
         <div className="container relative z-10 mx-auto px-4 md:px-6">
           <div className="max-w-3xl space-y-6">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="inline-flex items-center gap-2 rounded-full bg-[#1769AA]/45 border border-[#3B82C4]/50 px-4 py-1.5 backdrop-blur-sm"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#EFF6FF]" aria-hidden="true" />
-              <span className="font-heading text-[11px] font-bold uppercase tracking-[0.2em] text-[#EFF6FF]">
-                ABOUT ROOTSPRING
-              </span>
-            </motion.div>
-
             <motion.h1
               initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
@@ -191,13 +179,6 @@ export default function AboutHeroAndStory({
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.55 }}
             >
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] border border-[#DCE7F5] px-3.5 py-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#1769AA]" />
-                <span className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#1769AA]">
-                  OUR STORY
-                </span>
-              </div>
-
               <h3 className="font-heading text-2xl sm:text-3xl font-bold leading-snug text-[#081D42]">
                 Creating Opportunities. Empowering Communities.
               </h3>

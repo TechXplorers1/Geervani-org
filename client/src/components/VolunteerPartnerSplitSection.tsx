@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Handshake, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 type VolunteerPartnerSplitSectionProps = {
   onVolunteerClick: () => void;
@@ -45,13 +45,6 @@ export default function VolunteerPartnerSplitSection({
           {/* Content */}
           <div className="relative z-10 w-full px-6 sm:px-10 md:px-14 xl:px-20 py-14 md:py-20 text-left">
             <div className="max-w-xl space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#1769AA]/45 border border-[#3B82C4]/50 px-3.5 py-1.5 backdrop-blur-sm">
-                <Users className="h-3.5 w-3.5 text-[#EFF6FF]" aria-hidden="true" />
-                <span className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#EFF6FF]">
-                  JOIN OUR COMMUNITY
-                </span>
-              </div>
-
               <div className="space-y-2">
                 <h2 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight tracking-tight text-[#FFFFFF]">
                   Volunteer With Us
@@ -120,16 +113,6 @@ export default function VolunteerPartnerSplitSection({
           {/* Content */}
           <div className="relative z-10 w-full px-6 sm:px-10 md:px-14 xl:px-20 py-14 md:py-20 text-left">
             <div className="max-w-xl space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#1769AA]/45 border border-[#3B82C4]/50 px-3.5 py-1.5 backdrop-blur-sm">
-                <Handshake
-                  className="h-3.5 w-3.5 text-[#EFF6FF]"
-                  aria-hidden="true"
-                />
-                <span className="font-heading text-[11px] font-bold uppercase tracking-[0.18em] text-[#EFF6FF]">
-                  BUILD PARTNERSHIPS
-                </span>
-              </div>
-
               <div className="space-y-2">
                 <h2 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight tracking-tight text-[#FFFFFF]">
                   Partner With Us

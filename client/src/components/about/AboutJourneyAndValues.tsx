@@ -19,7 +19,6 @@ const CORE_VALUES = [
     title: "Empowerment",
     description:
       "Equipping communities with knowledge and opportunities to shape lasting progress.",
-    variant: "featured" as const,
   },
   {
     number: "02",
@@ -27,7 +26,6 @@ const CORE_VALUES = [
     title: "Transparency",
     description:
       "Maintaining accountability and openness across every initiative and partnership.",
-    variant: "soft" as const,
   },
   {
     number: "03",
@@ -35,7 +33,6 @@ const CORE_VALUES = [
     title: "Compassion",
     description:
       "Understanding and supporting community needs with empathy and dignity.",
-    variant: "outline" as const,
   },
   {
     number: "04",
@@ -43,7 +40,6 @@ const CORE_VALUES = [
     title: "Collaboration",
     description:
       "Working together with local leaders and partners to create meaningful impact.",
-    variant: "soft" as const,
   },
 ];
 
@@ -144,81 +140,63 @@ export default function AboutJourneyAndValues({
       </section>
 
       {/* SECTION 06 – OUR CORE VALUES */}
-      <section className="py-20 md:py-28 bg-[#EFF6FF]">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <section className="relative py-20 md:py-28 bg-[#EFF6FF] overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#3B82C4]/10 blur-3xl"
+        />
+
+        <div className="container relative z-10 mx-auto px-4 md:px-6 max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Editorial Intro Column */}
             <motion.div
-              className="lg:col-span-4 lg:sticky lg:top-28 space-y-4"
+              className="lg:col-span-4 space-y-5 text-center lg:text-left"
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.5 }}
             >
-              <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-[#1769AA]">
-                Our Principles
-              </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold leading-tight text-[#081D42]">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-[#081D42]">
                 The Values That Drive Us.
               </h2>
-              <p className="font-sans text-base leading-relaxed text-[#52647D]">
+              <p className="font-sans text-base leading-relaxed text-[#52647D] max-w-md mx-auto lg:mx-0">
                 Every program, partnership, and community initiative is anchored
                 in four foundational commitments.
               </p>
+              <div className="hidden lg:block h-1 w-14 rounded-full bg-gradient-to-r from-[#081D42] to-[#3B82C4]" />
             </motion.div>
 
-            {/* Varied Editorial Grid */}
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* Balanced 2x2 Grid */}
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 auto-rows-fr">
               {CORE_VALUES.map((val, index) => {
                 const Icon = val.icon;
-                const isFeatured = val.variant === "featured";
-                const isOutline = val.variant === "outline";
                 return (
                   <motion.div
                     key={val.title}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.45, delay: index * 0.08 }}
-                    className={`group rounded-2xl p-7 transition-all duration-300 ${
-                      isFeatured
-                        ? "sm:col-span-2 bg-[#081D42] text-[#FFFFFF] shadow-[0_18px_40px_rgba(8,29,66,0.14)]"
-                        : isOutline
-                          ? "bg-transparent border-2 border-[#3B82C4]/35 hover:bg-[#FFFFFF] hover:border-[#1769AA]"
-                          : "bg-[#FFFFFF] border border-[#DCE7F5] shadow-sm hover:shadow-md hover:-translate-y-0.5"
-                    }`}
+                    transition={{ duration: 0.45, delay: index * 0.07 }}
+                    className="group relative h-full flex flex-col overflow-hidden rounded-2xl bg-[#FFFFFF] border border-[#DCE7F5] p-6 sm:p-7 shadow-[0_8px_24px_-12px_rgba(8,29,66,0.08)] hover:border-[#3B82C4]/60 hover:shadow-[0_18px_40px_-16px_rgba(8,29,66,0.16)] hover:-translate-y-1 transition-all duration-300"
                   >
-                    <div className="flex items-start justify-between gap-4 mb-5">
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 ${
-                          isFeatured
-                            ? "bg-[#1769AA] text-[#FFFFFF]"
-                            : "bg-[#EFF6FF] text-[#1769AA] border border-[#DCE7F5]"
-                        }`}
-                      >
-                        <Icon className="h-6 w-6" aria-hidden="true" />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#081D42] via-[#1769AA] to-[#3B82C4] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    />
+
+                    <div className="flex items-center justify-between gap-4 mb-5">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EFF6FF] border border-[#DCE7F5] text-[#1769AA] group-hover:bg-[#081D42] group-hover:border-[#081D42] group-hover:text-[#FFFFFF] transition-colors duration-300">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <span
-                        className={`font-heading text-sm font-bold tracking-widest ${
-                          isFeatured ? "text-[#3B82C4]" : "text-[#3B82C4]"
-                        }`}
-                      >
+                      <span className="inline-flex h-7 items-center rounded-full bg-[#EFF6FF] px-2.5 font-heading text-xs font-bold tracking-widest text-[#1769AA]">
                         {val.number}
                       </span>
                     </div>
 
-                    <h3
-                      className={`font-heading text-xl font-bold mb-2 ${
-                        isFeatured ? "text-[#FFFFFF]" : "text-[#081D42]"
-                      }`}
-                    >
+                    <h3 className="font-heading text-xl font-bold text-[#081D42] mb-2">
                       {val.title}
                     </h3>
-                    <p
-                      className={`font-sans text-sm sm:text-base leading-relaxed ${
-                        isFeatured ? "text-[#EFF6FF]/85" : "text-[#52647D]"
-                      }`}
-                    >
+                    <p className="font-sans text-sm sm:text-[15px] leading-relaxed text-[#52647D]">
                       {val.description}
                     </p>
                   </motion.div>
