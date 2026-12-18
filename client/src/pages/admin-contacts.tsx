@@ -1,10 +1,12 @@
 // client/src/pages/admin-contacts.tsx
 
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type ContactMessage, type NewsletterSubscription } from "@shared/schema";
 import { getContactMessages, getNewsletterSubscriptions, deleteContactMessage } from "@/lib/rtdb";
 import { queryClient } from "@/lib/queryClient";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -27,6 +29,7 @@ import { Loader2, Trash2, Eye } from "lucide-react";
 
 export default function AdminContacts() {
   const { toast } = useToast();
+  const [viewingSubscriber, setViewingSubscriber] = useState<NewsletterSubscription | null>(null);
 
   const { data: messages, isLoading } = useQuery<ContactMessage[]>({
     queryKey: ["contact-messages"],
@@ -167,18 +170,19 @@ export default function AdminContacts() {
               <TableRow>
                 <TableHead>Date Subscribed</TableHead>
                 <TableHead>Email</TableHead>
+                <TableHead className="w-[80px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isSubscribersLoading ? (
                 <TableRow>
-                  <TableCell colSpan={2} className="text-center py-8">
+                  <TableCell colSpan={3} className="text-center py-8">
                     <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
                   </TableCell>
                 </TableRow>
               ) : subscribers?.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={2} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
                     No newsletter subscribers found.
                   </TableCell>
                 </TableRow>
@@ -189,6 +193,17 @@ export default function AdminContacts() {
                       {new Date(sub.subscribedAt || new Date()).toLocaleDateString()}
                     </TableCell>
                     <TableCell>{sub.email}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setViewingSubscriber(sub)}
+                        aria-label={`View subscriber ${sub.email}`}
+                        title="View details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -196,6 +211,22 @@ export default function AdminContacts() {
           </Table>
         </TabsContent>
       </Tabs>
+
+      <AdminDetailsDialog
+        open={!!viewingSubscriber}
+        onOpenChange={(open) => !open && setViewingSubscriber(null)}
+        title="Newsletter Subscriber"
+        subtitle={viewingSubscriber?.email}
+        fields={[
+          { label: "Email Address", value: viewingSubscriber?.email },
+          {
+            label: "Subscribed At",
+            value: viewingSubscriber?.subscribedAt
+              ? new Date(viewingSubscriber.subscribedAt).toLocaleString()
+              : undefined,
+          },
+        ]}
+      />
     </AdminLayout>
   );
 }

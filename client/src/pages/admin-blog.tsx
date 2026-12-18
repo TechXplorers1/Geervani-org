@@ -7,6 +7,7 @@ import { queryClient } from "@/lib/queryClient";
 import { getBlogPosts, createBlogPost, updateBlogPost, deleteBlogPost } from "@/lib/rtdb";
 import { insertBlogPostSchema, type BlogPost, type InsertBlogPost } from "@shared/schema";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import {
   Table,
   TableBody,
@@ -24,6 +25,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Form,
   FormControl,
   FormField,
@@ -34,12 +44,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, AlertTriangle, Eye } from "lucide-react";
 
 export default function AdminBlog() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
+  const [viewingPost, setViewingPost] = useState<BlogPost | null>(null);
+  const [deletingPost, setDeletingPost] = useState<BlogPost | null>(null);
 
   const { data: posts, isLoading } = useQuery<BlogPost[]>({
     queryKey: ["blog-posts"],
@@ -90,6 +102,7 @@ export default function AdminBlog() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["blog-posts"] });
       toast({ title: "Success", description: "Blog post deleted successfully" });
+      setDeletingPost(null);
     },
     onError: (error: Error) => {
       toast({
@@ -340,6 +353,15 @@ export default function AdminBlog() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        onClick={() => setViewingPost(post)}
+                        aria-label={`View ${post.title}`}
+                        title="View details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => handleEdit(post)}
                       >
                         <Pencil className="h-4 w-4" />
@@ -348,11 +370,8 @@ export default function AdminBlog() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => {
-                          if (confirm("Are you sure you want to delete this post?")) {
-                            deleteMutation.mutate(post.id);
-                          }
-                        }}
+                        onClick={() => setDeletingPost(post)}
+                        data-testid={`button-delete-blog-${post.id}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -364,6 +383,87 @@ export default function AdminBlog() {
           </TableBody>
         </Table>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={!!deletingPost}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) {
+            setDeletingPost(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="sm:max-w-[440px] rounded-2xl">
+          <AlertDialogHeader>
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 border border-red-100 text-red-600">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1.5 text-left">
+                <AlertDialogTitle className="font-heading text-lg font-bold text-[#081D42]">
+                  Delete Blog Post
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-sm text-[#52647D] leading-relaxed">
+                  Are you sure you want to delete{" "}
+                  <span className="font-semibold text-[#081D42]">
+                    &ldquo;{deletingPost?.title}&rdquo;
+                  </span>
+                  ? This action cannot be undone.
+                </AlertDialogDescription>
+              </div>
+            </div>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mt-2 gap-2 sm:gap-2">
+            <AlertDialogCancel
+              disabled={deleteMutation.isPending}
+              data-testid="button-cancel-delete-blog"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => {
+                if (deletingPost) {
+                  deleteMutation.mutate(deletingPost.id);
+                }
+              }}
+              data-testid="button-confirm-delete-blog"
+            >
+              {deleteMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Delete Post
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AdminDetailsDialog
+        open={!!viewingPost}
+        onOpenChange={(open) => !open && setViewingPost(null)}
+        title={viewingPost?.title || "Blog Post Details"}
+        subtitle={viewingPost?.category}
+        image={viewingPost?.image}
+        imageAlt={viewingPost?.title}
+        fields={[
+          { label: "Category", value: viewingPost?.category },
+          {
+            label: "Read Time",
+            value: viewingPost?.readTime ? `${viewingPost.readTime} min read` : undefined,
+          },
+          {
+            label: "Published Date",
+            value: viewingPost?.publishedAt
+              ? new Date(viewingPost.publishedAt).toLocaleString()
+              : undefined,
+            fullWidth: true,
+          },
+          { label: "Excerpt", value: viewingPost?.excerpt, fullWidth: true },
+          { label: "Content", value: viewingPost?.content, fullWidth: true },
+        ]}
+      />
     </AdminLayout>
   );
 }

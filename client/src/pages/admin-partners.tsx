@@ -5,6 +5,7 @@ import { queryClient } from "@/lib/queryClient";
 import { getPartners, createPartner, updatePartner, deletePartner } from "@/lib/rtdb";
 import type { Partner, InsertPartner } from "@shared/schema";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import {
     Table,
     TableBody,
@@ -24,12 +25,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Eye } from "lucide-react";
 
 export default function AdminPartners() {
     const { toast } = useToast();
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [editingPartner, setEditingPartner] = useState<Partner | null>(null);
+    const [viewingPartner, setViewingPartner] = useState<Partner | null>(null);
 
     // Form state
     const [name, setName] = useState("");
@@ -280,6 +282,15 @@ export default function AdminPartners() {
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
+                                                onClick={() => setViewingPartner(partner)}
+                                                aria-label={`View ${partner.name}`}
+                                                title="View details"
+                                            >
+                                                <Eye className="h-4 w-4" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
                                                 onClick={() => openEdit(partner)}
                                             >
                                                 <Pencil className="h-4 w-4" />
@@ -308,6 +319,33 @@ export default function AdminPartners() {
                     </TableBody>
                 </Table>
             </div>
+
+            <AdminDetailsDialog
+                open={!!viewingPartner}
+                onOpenChange={(open) => !open && setViewingPartner(null)}
+                title={viewingPartner?.name || "Partner Details"}
+                subtitle={viewingPartner?.category}
+                image={viewingPartner?.logo}
+                imageAlt={viewingPartner?.name}
+                fields={[
+                    { label: "Name", value: viewingPartner?.name },
+                    { label: "Category", value: viewingPartner?.category },
+                    {
+                        label: "Website",
+                        value: viewingPartner?.website ? (
+                            <a
+                                href={viewingPartner.website}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#1769AA] hover:underline"
+                            >
+                                {viewingPartner.website}
+                            </a>
+                        ) : undefined,
+                        fullWidth: true,
+                    },
+                ]}
+            />
         </AdminLayout>
     );
 }

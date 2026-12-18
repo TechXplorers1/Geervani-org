@@ -164,13 +164,13 @@ export async function deleteStory(id: string) {
 // Team (Staff)
 export async function getStaff(): Promise<Staff[]> {
     try {
-        const list = await getList<Staff>('staff');
+        const list = await getList<Staff>('team');
         if (list.length > 0) return list;
     } catch {
-        // Fallback to 'team' path if 'staff' is not readable
+        // Fallback to legacy 'staff' path if readable
     }
     try {
-        return await getList<Staff>('team');
+        return await getList<Staff>('staff');
     } catch {
         return [];
     }
@@ -179,13 +179,13 @@ export async function getTeam(): Promise<Staff[]> {
     return getStaff();
 }
 export async function createTeamMember(member: any) {
-    return createItem<Staff>('staff', member);
+    return createItem<Staff>('team', member);
 }
 export async function updateTeamMember(id: string, member: Partial<Staff>) {
-    return updateItem<Staff>('staff', id, member);
+    return updateItem<Staff>('team', id, member);
 }
 export async function deleteTeamMember(id: string) {
-    return deleteItem('staff', id);
+    return deleteItem('team', id);
 }
 
 // Events
@@ -216,12 +216,34 @@ export async function deletePartner(id: string) {
     return deleteItem('partners', id);
 }
 
+function normalizeTrustee(trustee: Trustee, index = 0): Trustee {
+    const rawCategory = (trustee.category || "").toLowerCase();
+    const normalizedCategory = rawCategory.includes("advisory")
+        ? "Advisory Board"
+        : "Board of Trustees";
+    return {
+        ...trustee,
+        category: normalizedCategory,
+        shortIntro: trustee.shortIntro ?? "",
+        experience: trustee.experience ?? "",
+        image: trustee.image ?? "",
+        linkedin: trustee.linkedin ?? "",
+        publicationStatus:
+            trustee.publicationStatus === "Unpublished" ? "Unpublished" : "Published",
+        displayOrder:
+            typeof trustee.displayOrder === "number" ? trustee.displayOrder : index,
+    };
+}
+
 // Trustees
 export async function getTrustees(): Promise<Trustee[]> {
-    return getList<Trustee>('trustees');
+    const list = await getList<Trustee>('trustees');
+    return list
+        .map((item, idx) => normalizeTrustee(item, idx))
+        .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 }
 export async function createTrustee(trustee: any) {
-    return createItem<Trustee>('trustees', trustee);
+    return createItem<Trustee>('trustees', normalizeTrustee(trustee));
 }
 export async function updateTrustee(id: string, trustee: Partial<Trustee>) {
     return updateItem<Trustee>('trustees', id, trustee);

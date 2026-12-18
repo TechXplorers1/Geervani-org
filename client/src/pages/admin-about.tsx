@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +10,9 @@ import {
 } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 import { getStaff, createTeamMember, updateTeamMember, deleteTeamMember } from "@/lib/rtdb";
+import { DEFAULT_TEAM_MEMBERS } from "@/lib/teamDefaults";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import { Button } from "@/components/ui/button";
 import {
     Form,
@@ -23,7 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, AlertTriangle, RotateCcw, Eye } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
     Table,
@@ -40,9 +42,22 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+const TEAM_SEEDED_STORAGE_KEY = "rsf_team_seeded_v1";
 
 export default function AdminAbout() {
     const { toast } = useToast();
+    const hasAutoSyncedRef = useRef(false);
+    const [isSyncingDefaults, setIsSyncingDefaults] = useState(false);
 
     // Reuse the Team Tab logic directly here as main content
 
@@ -52,7 +67,48 @@ export default function AdminAbout() {
     });
 
     const [editingStaff, setEditingStaff] = useState<Staff | null>(null);
+    const [viewingStaff, setViewingStaff] = useState<Staff | null>(null);
+    const [deletingStaff, setDeletingStaff] = useState<Staff | null>(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const syncDefaultMembers = async (showToast = true) => {
+        setIsSyncingDefaults(true);
+        try {
+            for (const member of DEFAULT_TEAM_MEMBERS) {
+                const { id: _ignoredId, ...payload } = member;
+                await createTeamMember(payload);
+            }
+            localStorage.setItem(TEAM_SEEDED_STORAGE_KEY, "1");
+            await queryClient.invalidateQueries({ queryKey: ["staff"] });
+            if (showToast) {
+                toast({
+                    title: "Team Synced",
+                    description: "Loaded the 4 About page team members into Admin.",
+                });
+            }
+        } catch (error: any) {
+            toast({
+                title: "Error syncing team",
+                description: error?.message || "Failed to save default team members.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsSyncingDefaults(false);
+        }
+    };
+
+    useEffect(() => {
+        if (isStaffLoading || !staff) return;
+        if (staff.length > 0) {
+            localStorage.setItem(TEAM_SEEDED_STORAGE_KEY, "1");
+            return;
+        }
+        if (hasAutoSyncedRef.current) return;
+        if (localStorage.getItem(TEAM_SEEDED_STORAGE_KEY) === "1") return;
+
+        hasAutoSyncedRef.current = true;
+        void syncDefaultMembers(false);
+    }, [isStaffLoading, staff]);
 
     const form = useForm<InsertStaff>({
         resolver: zodResolver(insertStaffSchema),
@@ -63,9 +119,16 @@ export default function AdminAbout() {
         mutationFn: async (data: InsertStaff) => createTeamMember(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["staff"] });
-            toast({ title: "Success", description: "Staff added" });
+            toast({ title: "Success", description: "Team member added" });
             setIsDialogOpen(false);
             form.reset();
+        },
+        onError: (error: Error) => {
+            toast({
+                title: "Error",
+                description: error.message || "Failed to add team member.",
+                variant: "destructive",
+            });
         },
     });
 
@@ -73,10 +136,17 @@ export default function AdminAbout() {
         mutationFn: async (data: Staff) => updateTeamMember(data.id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["staff"] });
-            toast({ title: "Success", description: "Staff updated" });
+            toast({ title: "Success", description: "Team member updated" });
             setIsDialogOpen(false);
             setEditingStaff(null);
             form.reset();
+        },
+        onError: (error: Error) => {
+            toast({
+                title: "Error",
+                description: error.message || "Failed to update team member.",
+                variant: "destructive",
+            });
         },
     });
 
@@ -84,7 +154,15 @@ export default function AdminAbout() {
         mutationFn: async (id: string) => deleteTeamMember(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["staff"] });
-            toast({ title: "Success", description: "Staff deleted" });
+            toast({ title: "Success", description: "Team member deleted" });
+            setDeletingStaff(null);
+        },
+        onError: (error: Error) => {
+            toast({
+                title: "Error",
+                description: error.message || "Failed to delete team member.",
+                variant: "destructive",
+            });
         },
     });
 
@@ -226,21 +304,130 @@ export default function AdminAbout() {
                     <Table>
                         <TableHeader><TableRow><TableHead>Image</TableHead><TableHead>Name</TableHead><TableHead>Role</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader>
                         <TableBody>
-                            {staff?.map(s => (
-                                <TableRow key={s.id}>
-                                    <TableCell><img src={s.image} alt={s.name} className="w-10 h-10 rounded-full object-cover" /></TableCell>
-                                    <TableCell className="font-medium">{s.name}</TableCell>
-                                    <TableCell>{s.role}</TableCell>
-                                    <TableCell>
-                                        <Button variant="ghost" size="icon" onClick={() => handleEdit(s)}><Pencil className="h-4 w-4" /></Button>
-                                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirm("Delete this member?") && deleteMutation.mutate(s.id)}><Trash2 className="h-4 w-4" /></Button>
+                            {isSyncingDefaults ? (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="text-center py-8">
+                                        <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Syncing team members from About page...
+                                        </div>
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                            ) : !staff || staff.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="text-center py-8 space-y-3">
+                                        <p className="text-sm text-muted-foreground">
+                                            No team members saved in database yet.
+                                        </p>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => void syncDefaultMembers(true)}
+                                        >
+                                            <RotateCcw className="mr-2 h-4 w-4" />
+                                            Load About Page Team (4)
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                staff.map(s => (
+                                    <TableRow key={s.id}>
+                                        <TableCell><img src={s.image} alt={s.name} className="w-10 h-10 rounded-full object-cover object-top" /></TableCell>
+                                        <TableCell className="font-medium">{s.name}</TableCell>
+                                        <TableCell>{s.role}</TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => setViewingStaff(s)} aria-label={`View ${s.name}`} title="View details"><Eye className="h-4 w-4" /></Button>
+                                            <Button variant="ghost" size="icon" onClick={() => handleEdit(s)} aria-label={`Edit ${s.name}`}><Pencil className="h-4 w-4" /></Button>
+                                            <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeletingStaff(s)} aria-label={`Delete ${s.name}`}><Trash2 className="h-4 w-4" /></Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>
             </Card>
+
+            <AlertDialog
+                open={!!deletingStaff}
+                onOpenChange={(open) => {
+                    if (!open && !deleteMutation.isPending) {
+                        setDeletingStaff(null);
+                    }
+                }}
+            >
+                <AlertDialogContent className="sm:max-w-[440px] rounded-2xl">
+                    <AlertDialogHeader>
+                        <div className="flex items-start gap-4">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 border border-red-100 text-red-600">
+                                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                            </div>
+                            <div className="space-y-1.5 text-left">
+                                <AlertDialogTitle className="font-heading text-lg font-bold text-[#081D42]">
+                                    Delete Team Member
+                                </AlertDialogTitle>
+                                <AlertDialogDescription className="text-sm text-[#52647D] leading-relaxed">
+                                    Are you sure you want to remove{" "}
+                                    <span className="font-semibold text-[#081D42]">
+                                        {deletingStaff?.name}
+                                    </span>{" "}
+                                    from the team? This action cannot be undone.
+                                </AlertDialogDescription>
+                            </div>
+                        </div>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="mt-2 gap-2 sm:gap-2">
+                        <AlertDialogCancel disabled={deleteMutation.isPending}>
+                            Cancel
+                        </AlertDialogCancel>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => {
+                                if (deletingStaff) {
+                                    deleteMutation.mutate(deletingStaff.id);
+                                }
+                            }}
+                        >
+                            {deleteMutation.isPending && (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            )}
+                            Delete Member
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <AdminDetailsDialog
+                open={!!viewingStaff}
+                onOpenChange={(open) => !open && setViewingStaff(null)}
+                title={viewingStaff?.name || "Team Member Details"}
+                subtitle={viewingStaff?.role}
+                image={viewingStaff?.image}
+                imageAlt={viewingStaff?.name}
+                fields={[
+                    { label: "Email", value: viewingStaff?.email },
+                    {
+                        label: "LinkedIn",
+                        value: viewingStaff?.linkedin ? (
+                            <a href={viewingStaff.linkedin} target="_blank" rel="noopener noreferrer" className="text-[#1769AA] hover:underline">
+                                {viewingStaff.linkedin}
+                            </a>
+                        ) : undefined,
+                    },
+                    {
+                        label: "Instagram",
+                        value: viewingStaff?.instagram ? (
+                            <a href={viewingStaff.instagram} target="_blank" rel="noopener noreferrer" className="text-[#1769AA] hover:underline">
+                                {viewingStaff.instagram}
+                            </a>
+                        ) : undefined,
+                    },
+                    { label: "Bio", value: viewingStaff?.bio, fullWidth: true },
+                ]}
+            />
         </AdminLayout>
     );
 }

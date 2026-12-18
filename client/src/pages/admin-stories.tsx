@@ -11,6 +11,7 @@ import {
 import { queryClient } from "@/lib/queryClient";
 import { getStories, createStory, updateStory, deleteStory } from "@/lib/rtdb";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import { Button } from "@/components/ui/button";
 import {
     Form,
@@ -23,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Eye } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
     Table,
@@ -50,6 +51,7 @@ export default function AdminStories() {
     });
 
     const [editingStory, setEditingStory] = useState<Story | null>(null);
+    const [viewingStory, setViewingStory] = useState<Story | null>(null);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     const form = useForm<InsertStory>({
@@ -196,6 +198,7 @@ export default function AdminStories() {
                                     <TableCell className="font-medium">{s.name}</TableCell>
                                     <TableCell>{s.role}</TableCell>
                                     <TableCell>
+                                        <Button variant="ghost" size="icon" onClick={() => setViewingStory(s)} aria-label={`View ${s.name}`} title="View details"><Eye className="h-4 w-4" /></Button>
                                         <Button variant="ghost" size="icon" onClick={() => handleEdit(s)}><Pencil className="h-4 w-4" /></Button>
                                         <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirm("Delete this story?") && deleteMutation.mutate(s.id)}><Trash2 className="h-4 w-4" /></Button>
                                     </TableCell>
@@ -205,6 +208,20 @@ export default function AdminStories() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <AdminDetailsDialog
+                open={!!viewingStory}
+                onOpenChange={(open) => !open && setViewingStory(null)}
+                title={viewingStory?.name || "Impact Story Details"}
+                subtitle={viewingStory?.role}
+                image={viewingStory?.image}
+                imageAlt={viewingStory?.name}
+                fields={[
+                    { label: "Name", value: viewingStory?.name },
+                    { label: "Role", value: viewingStory?.role },
+                    { label: "Quote", value: viewingStory?.quote, fullWidth: true },
+                ]}
+            />
         </AdminLayout>
     );
 }

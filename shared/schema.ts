@@ -153,10 +153,14 @@ export const trustees = pgTable("trustees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   role: text("role").notNull(),
-  category: text("category").notNull(), // "Board of Trustees", "Advisory Board", etc.
+  category: text("category").notNull(), // "Advisory Board" | "Board of Trustees"
   bio: text("bio").notNull(),
+  shortIntro: text("short_intro"),
+  experience: text("experience"),
   image: text("image").notNull(),
   linkedin: text("linkedin"),
+  publicationStatus: text("publication_status").notNull().default("Published"),
+  displayOrder: integer("display_order").notNull().default(0),
 });
 
 /* -------------------- EVENTS -------------------- */
@@ -237,7 +241,20 @@ export const insertProjectSchema = createInsertSchema(projects).omit({ id: true 
 export const insertValueSchema = createInsertSchema(values).omit({ id: true });
 export const insertSiteConfigSchema = createInsertSchema(siteConfig);
 
-export const insertTrusteeSchema = createInsertSchema(trustees).omit({ id: true });
+export const insertTrusteeSchema = createInsertSchema(trustees)
+  .omit({ id: true })
+  .extend({
+    name: z.string().min(2, "Full name is required"),
+    role: z.string().min(2, "Professional designation is required"),
+    category: z.enum(["Advisory Board", "Board of Trustees"]),
+    bio: z.string().min(5, "Biography is required"),
+    shortIntro: z.string().optional().default(""),
+    experience: z.string().optional().default(""),
+    image: z.string().optional().default(""),
+    linkedin: z.string().optional().default(""),
+    publicationStatus: z.enum(["Published", "Unpublished"]).optional().default("Published"),
+    displayOrder: z.number().int().optional().default(0),
+  });
 export const insertEventSchema = createInsertSchema(events).omit({ id: true });
 
 /* -------------------- TYPES -------------------- */

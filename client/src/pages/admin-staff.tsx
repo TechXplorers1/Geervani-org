@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { db, Staff } from "@/lib/db";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import {
   Table,
   TableBody,
@@ -24,12 +25,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Eye } from "lucide-react";
 
 export default function AdminStaff() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<Staff | null>(null);
+  const [viewingStaff, setViewingStaff] = useState<Staff | null>(null);
 
   // Form state
   const [name, setName] = useState("");
@@ -299,6 +301,15 @@ export default function AdminStaff() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        onClick={() => setViewingStaff(member)}
+                        aria-label={`View ${member.name}`}
+                        title="View details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => openEdit(member)}
                       >
                         <Pencil className="h-4 w-4" />
@@ -327,6 +338,23 @@ export default function AdminStaff() {
           </TableBody>
         </Table>
       </div>
+
+      <AdminDetailsDialog
+        open={!!viewingStaff}
+        onOpenChange={(open) => !open && setViewingStaff(null)}
+        title={viewingStaff?.name || "Staff Details"}
+        subtitle={viewingStaff?.role}
+        image={viewingStaff?.image}
+        imageAlt={viewingStaff?.name}
+        fields={[
+          { label: "Email", value: viewingStaff?.email },
+          {
+            label: "Status",
+            value: viewingStaff?.isActive ? "Active" : "Inactive",
+          },
+          { label: "Bio", value: viewingStaff?.bio, fullWidth: true },
+        ]}
+      />
     </AdminLayout>
   );
 }

@@ -17,7 +17,7 @@
     "noEmit": true,
     "module": "ESNext",
     "strict": true,
-    "lib": [
+    "lib": [  
       "esnext",
       "dom",
       "dom.iterable"

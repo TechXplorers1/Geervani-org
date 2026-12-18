@@ -6,6 +6,7 @@ import { getProjects, createProject, updateProject, deleteProject } from "@/lib/
 import { getProjectFallbackImage } from "@/lib/projectUtils";
 import type { Project, InsertProject } from "@shared/schema";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import {
   Table,
   TableBody,
@@ -26,12 +27,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Eye } from "lucide-react";
 
 export default function AdminProjects() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [viewingProject, setViewingProject] = useState<Project | null>(null);
 
   // Form state
   const [title, setTitle] = useState("");
@@ -339,6 +341,15 @@ export default function AdminProjects() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        onClick={() => setViewingProject(project)}
+                        aria-label={`View ${project.title}`}
+                        title="View details"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => openEdit(project)}
                       >
                         <Pencil className="h-4 w-4" />
@@ -367,6 +378,23 @@ export default function AdminProjects() {
           </TableBody>
         </Table>
       </div>
+
+      <AdminDetailsDialog
+        open={!!viewingProject}
+        onOpenChange={(open) => !open && setViewingProject(null)}
+        title={viewingProject?.title || "Project Details"}
+        subtitle={viewingProject?.category}
+        image={viewingProject?.image}
+        imageAlt={viewingProject?.title}
+        fields={[
+          { label: "Category", value: viewingProject?.category },
+          { label: "Duration", value: viewingProject?.duration },
+          { label: "Beneficiaries", value: viewingProject?.beneficiaries },
+          { label: "Partners", value: viewingProject?.partners },
+          { label: "Description", value: viewingProject?.description, fullWidth: true },
+          { label: "Key Outcomes", value: viewingProject?.outcomes, fullWidth: true },
+        ]}
+      />
     </AdminLayout>
   );
 }

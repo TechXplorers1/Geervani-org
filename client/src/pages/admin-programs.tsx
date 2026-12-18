@@ -18,6 +18,7 @@ import {
 } from "@/lib/rtdb";
 import { normalizeProgram, toStringArray } from "@/lib/programUtils";
 import AdminLayout from "@/components/AdminLayout";
+import AdminDetailsDialog from "@/components/AdminDetailsDialog";
 import {
   Table,
   TableBody,
@@ -55,7 +56,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2, X } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, X, Eye } from "lucide-react";
 
 const EMPTY_PROGRAM_DEFAULTS: InsertProgram = {
   title: "",
@@ -80,6 +81,7 @@ export default function AdminPrograms() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProgram, setEditingProgram] = useState<Program | null>(null);
+  const [viewingProgram, setViewingProgram] = useState<Program | null>(null);
   const [galleryUrlInput, setGalleryUrlInput] = useState("");
   const [objectivesText, setObjectivesText] = useState("");
   const [focusAreasText, setFocusAreasText] = useState("");
@@ -769,6 +771,15 @@ export default function AdminPrograms() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          onClick={() => setViewingProgram(program)}
+                          aria-label={`View ${program.title}`}
+                          title="View details"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           onClick={() => handleEdit(program)}
                           aria-label={`Edit ${program.title}`}
                         >
@@ -800,6 +811,50 @@ export default function AdminPrograms() {
           </TableBody>
         </Table>
       </div>
+
+      <AdminDetailsDialog
+        open={!!viewingProgram}
+        onOpenChange={(open) => !open && setViewingProgram(null)}
+        title={viewingProgram?.title || "Program Details"}
+        subtitle={viewingProgram?.category}
+        image={viewingProgram?.image}
+        imageAlt={viewingProgram?.title}
+        fields={[
+          { label: "Program Status", value: viewingProgram?.programStatus },
+          { label: "Publication Status", value: viewingProgram?.publicationStatus },
+          {
+            label: "Featured on Home",
+            value: viewingProgram?.featuredOnHome ? "Yes" : "No",
+          },
+          { label: "Duration", value: viewingProgram?.duration },
+          { label: "Location", value: viewingProgram?.location },
+          { label: "Beneficiaries", value: viewingProgram?.beneficiaries },
+          { label: "Partners", value: viewingProgram?.partners, fullWidth: true },
+          {
+            label: "Short Description",
+            value: viewingProgram?.description,
+            fullWidth: true,
+          },
+          {
+            label: "Full Description",
+            value: viewingProgram?.fullDescription,
+            fullWidth: true,
+          },
+          {
+            label: "Objectives",
+            value: toStringArray(viewingProgram?.objectives).join("\n• ")
+              ? `• ${toStringArray(viewingProgram?.objectives).join("\n• ")}`
+              : undefined,
+            fullWidth: true,
+          },
+          {
+            label: "Focus Areas",
+            value: toStringArray(viewingProgram?.focusAreas).join(", "),
+            fullWidth: true,
+          },
+          { label: "Outcomes", value: viewingProgram?.outcomes, fullWidth: true },
+        ]}
+      />
     </AdminLayout>
   );
 }

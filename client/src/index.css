@@ -291,3 +291,15 @@
     inset: -1px;
   }
 }
+
+.admin-shell {
+  font-family: "Inter", sans-serif;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4,
+.admin-shell .font-heading {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+}
