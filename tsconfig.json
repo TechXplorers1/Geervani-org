@@ -17,17 +17,15 @@
     "noEmit": true,
     "module": "ESNext",
     "strict": true,
-    "lib": [  
+    "lib": [
       "esnext",
       "dom",
       "dom.iterable"
     ],
     "jsx": "preserve",
-    "esModuleInterop": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "moduleResolution": "bundler",
-    "baseUrl": ".", // ⬅ still here
     "paths": {
       "@/*": [
         "./client/src/*"
